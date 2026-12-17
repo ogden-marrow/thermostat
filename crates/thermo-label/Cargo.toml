@@ -5,4 +5,7 @@ edition = "2024"
 description = "Per-unit Matter onboarding data: passcode, QR/manual codes, SVG label, factory data file"
 
 [dependencies]
+p256 = "0.13"
+pbkdf2 = "0.12"
 qrcode = { version = "0.14", default-features = false }
+sha2 = "0.10"
