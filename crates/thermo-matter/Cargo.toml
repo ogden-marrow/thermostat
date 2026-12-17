@@ -1,0 +1,9 @@
+[package]
+name = "thermo-matter"
+version = "0.1.0"
+edition = "2024"
+description = "Matter Thermostat (0x0301 / cluster 0x0201) mapping onto thermo-core, for rs-matter"
+
+[dependencies]
+thermo-core = { path = "../thermo-core" }
+rs-matter = { version = "0.5.1", default-features = false }
