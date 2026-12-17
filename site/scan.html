@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermostat scan review</title>
+<style>
+:root{color-scheme:light dark}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#0b0b0b;color:#f4f4f4}
+header{padding:14px 16px}
+h1{font-size:28px;line-height:1.1;margin:0 0 4px}
+header p{margin:0;color:#aaa;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+button,label.btn{font:600 16px system-ui;min-height:44px;padding:0 16px;border-radius:10px;border:0;background:#b8f5d0;color:#0b0b0b;display:inline-flex;align-items:center;cursor:pointer}
+button.ghost{background:#222;color:#f4f4f4}
+#file{display:none}
+#view{position:relative;height:62vh;min-height:320px;touch-action:none}
+#view canvas{display:block;width:100%;height:100%}
+#info{position:absolute;left:12px;top:10px;font-size:13px;color:#ccc;pointer-events:none}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#ccc;pointer-events:none}
+section{padding:12px 16px 40px;max-width:760px}
+ol{padding-left:22px}li{margin:4px 0}
+#list li b{color:#b8f5d0}
+a{color:#b8f5d0}
+</style>
+</head>
+<body>
+<header>
+<h1>Scan review</h1>
+<p>Open a point cloud from your iPhone scan (PLY, binary or ASCII, OBJ, or XYZ). Everything stays on your phone.</p>
+</header>
+<div class="bar">
+<label class="btn" for="file">Open scan</label><input id="file" type="file" accept=".ply,.obj,.xyz,.pts,.txt,.csv">
+<button class="ghost" id="undo">Undo point</button>
+<button class="ghost" id="clear">Clear</button>
+<button class="ghost" id="copy">Copy measurements</button>
+</div>
+<div id="view"><div id="info">No scan loaded</div><div id="hint">One finger: orbit · two: zoom/pan · tap: place point</div></div>
+<section>
+<h2>Measurements</h2>
+<ol id="list"></ol>
+<h2>Getting it to Claude</h2>
+<p>Copy the measurements into the chat, and attach the scan file there too. Claude reads the full-resolution file and fits planes and edges for sub-millimetre answers.</p>
+<h2>Scanning tips</h2>
+<ol>
+<li>Use Scaniverse (free) in <b>Small Object</b> or Polycam <b>Photo mode</b>. Plain LiDAR mode is too coarse for this.</li>
+<li>Lay the AAA battery flat on the plate as a scale check.</li>
+<li>Circle slowly, about 20 cm away, and include the hooks and terminal blocks.</li>
+<li>Export as <b>PLY</b> (point cloud) or OBJ.</li>
+</ol>
+<p><a href="./">AR test models</a> · <a href="https://github.com/ogden-marrow/thermostat">Project</a></p>
+</section>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/PLYLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+{
+const view=document.getElementById('view'),info=document.getElementById('info'),list=document.getElementById('list');
+const r=new THREE.WebGLRenderer({antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));view.prepend(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,0.1,100000),ctl=new THREE.OrbitControls(cam,r.domElement);
+ctl.enableDamping=true;cam.position.set(0,0,300);
+const ro=new ResizeObserver(()=>{const w=view.clientWidth,h=view.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()});ro.observe(view);
+let cloud=null,size=100,picks=[],meas=[],marks=new THREE.Group();scene.add(marks);
+
+function textPoints(t){const p=[],c=[];for(const l of t.split('\n')){const f=l.trim().split(/[\s,]+/);
+ if(f[0]==='v'){p.push(+f[1],+f[2],+f[3]);if(f.length>=7)c.push(+f[4],+f[5],+f[6])}
+ else if(/^-?[\d.]/.test(f[0])&&f.length>=3&&!isNaN(+f[2])){p.push(+f[0],+f[1],+f[2]);if(f.length>=6)c.push(+f[3]/255,+f[4]/255,+f[5]/255)}}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(c.length===p.length)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));return g}
+
+function show(g,name){
+ g.computeBoundingBox();const b=g.boundingBox,s=new THREE.Vector3();b.getSize(s);const span=Math.max(s.x,s.y,s.z);
+ const k=span<20?1000:1;const ctr=new THREE.Vector3();b.getCenter(ctr);
+ g.translate(-ctr.x,-ctr.y,-ctr.z);g.scale(k,k,k);size=span*k;
+ if(cloud)scene.remove(cloud);
+ const col=!!g.getAttribute('color');
+ cloud=new THREE.Points(g,new THREE.PointsMaterial({size:Math.max(size/800,0.3),vertexColors:col,color:col?0xffffff:0xb8f5d0}));
+ scene.add(cloud);cam.position.set(0,0,size*1.3);cam.near=size/1000;cam.far=size*20;cam.updateProjectionMatrix();ctl.target.set(0,0,0);ctl.update();
+ picks=[];meas=[];marks.clear();render();
+ info.textContent=name+': '+g.getAttribute('position').count.toLocaleString()+' points, '+size.toFixed(0)+' mm across'+(k===1000?' (metres → mm)':'');
+}
+
+document.getElementById('file').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;info.textContent='Loading '+f.name+'…';
+ try{
+  if(/\.ply$/i.test(f.name)){const g=new THREE.PLYLoader().parse(await f.arrayBuffer());if(g.index)g.setIndex(null);show(g,f.name)}
+  else show(textPoints(await f.text()),f.name);
+ }catch(err){info.textContent='Could not read '+f.name+': '+err.message}
+});
+
+const ray=new THREE.Raycaster();let down=null;
+r.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+r.domElement.addEventListener('pointerup',e=>{
+ if(!down||!cloud||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6){down=null;return}down=null;
+ const b=r.domElement.getBoundingClientRect();ray.params.Points.threshold=size/150;
+ ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},cam);
+ const hit=ray.intersectObject(cloud).sort((a,c)=>a.distanceToRay-c.distanceToRay)[0];if(!hit)return;
+ picks.push(hit.point.clone());
+ if(picks.length===2){meas.push([picks[0],picks[1]]);picks=[]}
+ render();
+});
+function dot(p,c){const m=new THREE.Mesh(new THREE.SphereGeometry(size/250),new THREE.MeshBasicMaterial({color:c}));m.position.copy(p);marks.add(m)}
+function render(){
+ marks.clear();
+ meas.forEach(([a,b])=>{dot(a,0xff3b30);dot(b,0xff3b30);marks.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([a,b]),new THREE.LineBasicMaterial({color:0xff3b30})))});
+ picks.forEach(p=>dot(p,0xffcc00));
+ list.innerHTML='';meas.forEach(([a,b],i)=>{const li=document.createElement('li');const d=a.distanceTo(b);
+  li.innerHTML='<b></b> ';li.firstChild.textContent=d.toFixed(1)+' mm';li.append('Δx '+Math.abs(a.x-b.x).toFixed(1)+', Δy '+Math.abs(a.y-b.y).toFixed(1)+', Δz '+Math.abs(a.z-b.z).toFixed(1));list.append(li)});
+}
+document.getElementById('undo').onclick=()=>{if(picks.length)picks.pop();else meas.pop();render()};
+document.getElementById('clear').onclick=()=>{picks=[];meas=[];render()};
+document.getElementById('copy').onclick=async()=>{const t=meas.map(([a,b],i)=>(i+1)+'. '+a.distanceTo(b).toFixed(2)+' mm  from ('+[a.x,a.y,a.z].map(v=>v.toFixed(2))+') to ('+[b.x,b.y,b.z].map(v=>v.toFixed(2))+')').join('\n')||'No measurements yet';
+ try{await navigator.clipboard.writeText(info.textContent+'\n'+t);document.getElementById('copy').textContent='Copied'}catch{document.getElementById('copy').textContent='Copy failed'}setTimeout(()=>document.getElementById('copy').textContent='Copy measurements',1500)};
+(function loop(){ctl.update();r.render(scene,cam);requestAnimationFrame(loop)})();
+}
+</script>
+</body>
+</html>
