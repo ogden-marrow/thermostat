@@ -1,0 +1,93 @@
+* TPS54360B small-signal loop gain, TI datasheet Fig. 28/29 model (issue #66)
+* Run from sim/spice/:  ngspice -b buck_loop.cir   (writes out/buck_loop_*.csv)
+*
+* Power stage: Isw = gmps*Vc (12 A/V) into Cout||ESR||RL.  EA: gm 350 uS, Ro = 10000/gm, Co from 2.5 MHz GBW.
+* Compensation (schematic): R4 16.9k + C4 4.7n in series from COMP to GND, C5 47p across.
+* Divider: R2 31.6k (top) / R3 10k (bottom) -> Vout 3.328 V.
+* The loop is broken at the divider top: AC source Va drives the divider, T = -V(vo)/V(a)-style
+* (sign chosen so T has 0 deg at DC).  Valid in CCM only (Iout > ~0.1 A with L = 33 uH).
+* "hs" variant adds a Ridley-style sampling double pole at fsw/2 (Q = 0.78, no slope comp), a
+* pessimistic extra the TI model ignores.
+.param gm=350u gmps=12 aol=10000 gbw=2.5e6
+.param fsw=486k
+.param r4=3.01k c4=47n c5=220p   ; issue #78: was 16.9k/4.7n/47p (PM 27 deg worst case)
+.param r2=31.6k r3=10k
+.param cout=24u resr=3m
+.param rl=11
+
+Va a 0 DC 0 AC 1
+Rd1 a fb {r2}
+Rd2 fb 0 {r3}
+* error amp: current into COMP = gm*(Vref - Vfb) -> positive Vfb raises... inverted
+Gea 0 comp fb vref {gm}
+Vref vref 0 0.8
+Ro comp 0 {aol/gm}
+Co comp 0 {gm/(2*3.14159265*gbw)}
+Rc4 comp m {r4}
+Cc4 m 0 {c4}
+Cc5 comp 0 {c5}
+* sampling double pole on the power-stage control path (set hs=1 via alter)
+.param wn={3.14159265*fsw} qs=0.78
+Ebuf qin 0 comp 0 1
+Rq qin q1 {1/(wn*qs*1n)}
+Lq q1 q2 {1/(wn*wn*1n)}
+Cq q2 0 1n
+Bhs vcs 0 V = V(comp)*(1-V(hsw)) + V(q2)*V(hsw)
+Vhsw hsw 0 DC 0
+* power stage
+Gps 0 vo vcs 0 {gmps}
+Co1 vo ce {cout}
+Resr ce 0 {resr}
+RL1 vo 0 {rl}
+* divider is fed from vo in the real loop; here a is the injection. Loop output = vo.
+Rdump vo 0 1G
+
+.control
+set noaskquit
+let fails = 0
+echo "case  cout_uF  iout_A  hs | fc_kHz  PM_deg  GM_dB(at 180 deg)"
+foreach cq 24 44
+  foreach io 0.1 0.3 0.5
+    foreach hs 0 1
+      let cqf = $cq*1e-6
+      alter Co1 = $&cqf
+      let rlf = 3.328/$io
+      alter RL1 = $&rlf
+      alter Vhsw dc = $hs
+      ac dec 200 100 2meg
+      let T = v(vo)/v(a)
+      let magdb = db(T)
+      let ph = 180/pi*cph(T)
+      meas ac fc WHEN magdb=0 FALL=1
+      meas ac phfc FIND ph AT=fc
+      let pm = 180 + phfc
+      meas ac f180 WHEN ph=-180 FALL=1
+      if f180 > 0
+        meas ac gmarg FIND magdb AT=f180
+        let gmdb = -gmarg
+      else
+        let gmdb = 99
+      end
+      let fck = fc/1000
+      echo "RES cout=$cq iout=$io hs=$hs | fc=$&fck kHz  PM=$&pm deg  GM=$&gmdb dB"
+      if pm < 45 or gmdb < 10
+        echo "CHECK FAIL: PM < 45 deg or GM < 10 dB"
+        let fails = fails + 1
+      end
+      if $cq = 24 and $io = 0.3 and $hs = 0
+        wrdata out/buck_loop_mid.csv db(T) ph
+      end
+      if $cq = 24 and $io = 0.3 and $hs = 1
+        wrdata out/buck_loop_mid_hs.csv db(T) ph
+      end
+    end
+  end
+end
+if fails > 0
+  echo "RESULT: FAIL ($&fails)"
+else
+  echo "RESULT: PASS"
+end
+quit
+.endc
+.end
