@@ -6,8 +6,10 @@
 //!
 //! Safety rules, always enforced:
 //! - Heat (W1) and cool (Y1) are never on together, and switching between them passes through idle.
-//! - The compressor (Y1) stays off at least `min_off_cool_s` (including after power-up) and, once
-//!   started, runs at least `min_on_cool_s`, unless the user turns it off or the sensor fails.
+//! - Every call (heat or cool) stays off at least its minimum off-time (including after power-up)
+//!   and, once started, runs at least its minimum on-time, even if the user switches modes or turns
+//!   it off. Only a sensor failure cuts a call short. This stops automations that flap the mode from
+//!   short-cycling the equipment (issue #67).
 //! - A missing or stale temperature turns every output off at once.
 //! - Setpoints are clamped to a safe range, and Auto keeps a minimum gap between them.
 
@@ -35,10 +37,10 @@ pub enum FanMode {
 pub struct Config {
     /// Half-width of the hysteresis band, °C. Heat starts at `sp - band` and stops at `sp + band`.
     pub band_c: f32,
-    pub min_on_heat_s: u64,
-    pub min_off_heat_s: u64,
-    pub min_on_cool_s: u64,
-    pub min_off_cool_s: u64,
+    /// Once started, heat or cool runs at least this long (unless the sensor fails).
+    pub min_on_s: u64,
+    /// After stopping (and after power-up), heat or cool stays off at least this long.
+    pub min_off_s: u64,
     /// The thermostat runs the fan with heat (HE). `false` (HG) lets the furnace control its own fan.
     pub fan_with_heat: bool,
     /// A reading older than this counts as a sensor failure.
@@ -53,10 +55,8 @@ impl Default for Config {
     fn default() -> Self {
         Self {
             band_c: 0.5,
-            min_on_heat_s: 120,
-            min_off_heat_s: 120,
-            min_on_cool_s: 180,
-            min_off_cool_s: 300,
+            min_on_s: 180,
+            min_off_s: 300,
             fan_with_heat: false,
             stale_after_s: 120,
             min_setpoint_c: 10.0,
@@ -189,22 +189,16 @@ impl Controller {
 
         let had_call = self.call != Call::None;
 
-        // 1. The user took the current call away: stop at once (min-on protects comfort, not hardware).
-        match self.call {
-            Call::Heat if !heat_allowed => self.stop(now_s),
-            Call::Cool if !cool_allowed => self.stop(now_s),
-            _ => {}
-        }
-
-        // 2. Satisfied: stop, but only after the minimum on-time.
-        match self.call {
-            Call::Heat if t >= heat_sp + b && self.elapsed(now_s) >= self.cfg.min_on_heat_s => {
-                self.stop(now_s)
-            }
-            Call::Cool if t <= cool_sp - b && self.elapsed(now_s) >= self.cfg.min_on_cool_s => {
-                self.stop(now_s)
-            }
-            _ => {}
+        // 1. Stop once the minimum on-time has passed, when the mode no longer allows the call or
+        //    the room is satisfied.
+        let min_on_done = self.elapsed(now_s) >= self.cfg.min_on_s;
+        let done = match self.call {
+            Call::Heat => !heat_allowed || t >= heat_sp + b,
+            Call::Cool => !cool_allowed || t <= cool_sp - b,
+            Call::None => false,
+        };
+        if done && min_on_done {
+            self.stop(now_s);
         }
 
         // 3. Idle: start a call if one is wanted and its minimum off-time has passed.
@@ -212,13 +206,13 @@ impl Controller {
         let mut waiting = false;
         if self.call == Call::None && !had_call {
             if heat_allowed && t <= heat_sp - b {
-                if now_s.saturating_sub(self.heat_off_since) >= self.cfg.min_off_heat_s {
+                if now_s.saturating_sub(self.heat_off_since) >= self.cfg.min_off_s {
                     self.start(Call::Heat, now_s);
                 } else {
                     waiting = true;
                 }
             } else if cool_allowed && t >= cool_sp + b {
-                if now_s.saturating_sub(self.cool_off_since) >= self.cfg.min_off_cool_s {
+                if now_s.saturating_sub(self.cool_off_since) >= self.cfg.min_off_s {
                     self.start(Call::Cool, now_s);
                 } else {
                     waiting = true;
@@ -293,7 +287,7 @@ mod tests {
         let mut c = Controller::new(Config::default(), 0);
         assert_eq!(c.step(&inp(Mode::Heat, 18.0, 10), 10), Outputs::default());
         assert_eq!(c.running(), Running::Waiting);
-        let o = c.step(&inp(Mode::Heat, 18.0, 130), 130);
+        let o = c.step(&inp(Mode::Heat, 18.0, 300), 300);
         assert!(o.w1 && !o.y1 && !o.g);
     }
 
@@ -306,7 +300,7 @@ mod tests {
     }
 
     #[test]
-    fn min_on_holds_through_satisfaction_but_not_user_off() {
+    fn min_on_holds_through_satisfaction_and_user_off() {
         let mut c = Controller::new(Config::default(), 0);
         assert!(c.step(&inp(Mode::Cool, 27.0, 300), 300).y1);
         assert!(c.step(&inp(Mode::Cool, 20.0, 360), 360).y1, "min-on 180 s");
@@ -314,20 +308,21 @@ mod tests {
         let mut c = Controller::new(Config::default(), 0);
         c.step(&inp(Mode::Cool, 27.0, 300), 300);
         assert!(
-            !c.step(&inp(Mode::Off, 27.0, 310), 310).y1,
-            "user off is immediate"
+            c.step(&inp(Mode::Off, 27.0, 310), 310).y1,
+            "user off waits for min-on"
         );
+        assert!(!c.step(&inp(Mode::Off, 27.0, 480), 480).y1, "then stops");
     }
 
     #[test]
     fn stale_or_missing_reading_turns_everything_off() {
         let mut c = Controller::new(Config::default(), 0);
-        assert!(c.step(&inp(Mode::Heat, 15.0, 200), 200).w1);
-        assert_eq!(c.step(&inp(Mode::Heat, 15.0, 200), 400), Outputs::default());
+        assert!(c.step(&inp(Mode::Heat, 15.0, 300), 300).w1);
+        assert_eq!(c.step(&inp(Mode::Heat, 15.0, 300), 500), Outputs::default());
         assert_eq!(c.running(), Running::SensorFault);
         let mut none = inp(Mode::Heat, 15.0, 0);
         none.reading = None;
-        assert_eq!(c.step(&none, 401), Outputs::default());
+        assert_eq!(c.step(&none, 501), Outputs::default());
     }
 
     #[test]
@@ -336,13 +331,13 @@ mod tests {
         assert!(c.step(&inp(Mode::Auto, 15.0, 400), 400).w1);
         let o = c.step(&inp(Mode::Auto, 30.0, 401), 401);
         assert!(o.w1 && !o.y1, "heat holds min-on");
-        let o = c.step(&inp(Mode::Auto, 30.0, 520), 520);
+        let o = c.step(&inp(Mode::Auto, 30.0, 580), 580);
         assert_eq!(
             o,
             Outputs::default(),
             "heat stops after min-on; one idle tick"
         );
-        let o = c.step(&inp(Mode::Auto, 30.0, 521), 521);
+        let o = c.step(&inp(Mode::Auto, 30.0, 581), 581);
         assert!(
             o.y1,
             "then cool from idle (compressor min-off already elapsed)"
@@ -356,7 +351,7 @@ mod tests {
             ..Config::default()
         };
         let mut c = Controller::new(cfg, 0);
-        let o = c.step(&inp(Mode::Heat, 15.0, 200), 200);
+        let o = c.step(&inp(Mode::Heat, 15.0, 300), 300);
         assert!(o.w1 && o.g);
         let mut c = Controller::new(Config::default(), 0);
         assert!(c.step(&inp(Mode::FanOnly, 20.0, 1), 1).g);

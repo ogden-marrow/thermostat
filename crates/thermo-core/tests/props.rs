@@ -46,7 +46,7 @@ fn tick() -> impl Strategy<Value = Tick> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(2000))]
+    #![proptest_config(ProptestConfig { cases: std::env::var("PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2000), ..ProptestConfig::default() })]
 
     #[test]
     fn safety_rules_hold(ticks in prop::collection::vec(tick(), 1..400)) {
@@ -57,6 +57,7 @@ proptest! {
         let mut y_on_at: Option<u64> = None;
         let mut y_off_at = 0u64; // power-up counts as off
         let mut w_off_at = 0u64;
+        let mut w_on_at = 0u64;
         for t in ticks {
             now += t.dt;
             let reading = t.temp.map(|temp_c| Reading { temp_c, at_s: now.saturating_sub(t.reading_age) });
@@ -71,22 +72,25 @@ proptest! {
                 prop_assert_eq!(o, Outputs::default(), "outputs on without a usable reading");
                 prop_assert_eq!(c.running(), Running::SensorFault);
             }
-            if o.y1 { prop_assert!(matches!(t.mode, Mode::Cool | Mode::Auto)); }
-            if o.w1 { prop_assert!(matches!(t.mode, Mode::Heat | Mode::Auto)); }
+            // A call may outlive its mode only until its minimum on-time.
+            if o.y1 && !matches!(t.mode, Mode::Cool | Mode::Auto) { prop_assert!(now - y_on_at.unwrap_or(now) < cfg.min_on_s); }
+            if o.w1 && !matches!(t.mode, Mode::Heat | Mode::Auto) { prop_assert!(now - w_on_at < cfg.min_on_s); }
             if o.y1 { prop_assert!(o.g, "compressor without fan"); }
 
             if o.y1 && !prev.y1 {
-                prop_assert!(now - y_off_at >= cfg.min_off_cool_s, "compressor restarted after {} s off", now - y_off_at);
+                prop_assert!(now - y_off_at >= cfg.min_off_s, "compressor restarted after {} s off", now - y_off_at);
                 y_on_at = Some(now);
             }
             if !o.y1 && prev.y1 {
                 let ran = now - y_on_at.unwrap();
-                let user_or_fault = !matches!(t.mode, Mode::Cool | Mode::Auto) || !usable;
-                prop_assert!(ran >= cfg.min_on_cool_s || user_or_fault, "compressor stopped after {} s", ran);
+                prop_assert!(ran >= cfg.min_on_s || !usable, "compressor stopped after {} s", ran);
                 y_off_at = now;
             }
-            if o.w1 && !prev.w1 { prop_assert!(now - w_off_at >= cfg.min_off_heat_s); }
-            if !o.w1 && prev.w1 { w_off_at = now; }
+            if o.w1 && !prev.w1 { prop_assert!(now - w_off_at >= cfg.min_off_s); w_on_at = now; }
+            if !o.w1 && prev.w1 {
+                prop_assert!(now - w_on_at >= cfg.min_on_s || !usable, "furnace stopped after {} s", now - w_on_at);
+                w_off_at = now;
+            }
 
             let (h, k) = c.effective_setpoints(&inp);
             prop_assert!(h >= cfg.min_setpoint_c && k <= cfg.max_setpoint_c);
