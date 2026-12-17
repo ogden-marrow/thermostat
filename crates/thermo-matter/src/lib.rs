@@ -16,9 +16,11 @@ use core::cell::RefCell;
 
 use rs_matter::dm::Cluster;
 use rs_matter::dm::clusters::app::thermostat::{
-    ControlSequenceOfOperationEnum, RelayStateBitmap, SystemModeEnum, ThermostatHooks,
+    ControlSequenceOfOperationEnum, OutOfBandMessage, RelayStateBitmap, SystemModeEnum,
+    ThermostatHooks,
 };
 use rs_matter::dm::clusters::decl::thermostat as decl;
+use rs_matter::utils::sync::Notification;
 use rs_matter::utils::sync::blocking::Mutex;
 use rs_matter::with;
 use thermo_core::{FanMode, Inputs, Mode, Reading, Running};
@@ -85,11 +87,14 @@ struct State {
 /// Device side of the Thermostat cluster. Shared between the Matter task and the control loop.
 pub struct ThermoHooks {
     state: Mutex<RefCell<State>>,
+    /// Wakes [`ThermostatHooks::run`] so subscribers hear about LocalTemperature / RunningState.
+    changed: Notification,
 }
 
 impl ThermoHooks {
     pub const fn new() -> Self {
         Self {
+            changed: Notification::new(),
             state: Mutex::new(RefCell::new(State {
                 local_centi: None,
                 reading_at_s: 0,
@@ -112,11 +117,13 @@ impl ThermoHooks {
             s.local_centi = Some(c_to_centi(temp_c));
             s.reading_at_s = now_s;
         });
+        self.changed.notify();
     }
 
     /// Forget the reading (sensor lost); Matter then reports LocalTemperature as null.
     pub fn clear_local_temperature(&self) {
         self.with_state(|s| s.local_centi = None);
+        self.changed.notify();
     }
 
     pub fn set_fan(&self, fan: FanMode) {
@@ -126,6 +133,7 @@ impl ThermoHooks {
     /// Publish what the controller is doing (ThermostatRunningState).
     pub fn set_running(&self, running: Running) {
         self.with_state(|s| s.running = running);
+        self.changed.notify();
     }
 
     /// Current controller inputs from the Matter-side state.
@@ -198,6 +206,13 @@ impl ThermostatHooks for ThermoHooks {
 
     fn running_state(&self) -> RelayStateBitmap {
         self.with_state(|s| running_to_relays(s.running))
+    }
+
+    async fn run<F: Fn(OutOfBandMessage) + rs_matter::utils::sync::MaybeSend>(&self, notify: F) {
+        loop {
+            self.changed.wait().await;
+            notify(OutOfBandMessage::Update);
+        }
     }
 
     fn apply(&self, system_mode: SystemModeEnum, heating_setpoint: i16, cooling_setpoint: i16) {
