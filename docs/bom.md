@@ -21,14 +21,12 @@ which JLC charges about $3 setup each per order.
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
 | LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
 | Passives | R/C 0402/0603 | basic library | ~25 | ~0.01 | Basic | |
-| Plate pins | 9-pos male, pitch TBD (#8) | TBD | 1 | ~0.2 | Ext (THT) | Blocked on the pin-pitch measurement |
+| Plate pins | 5.08 mm male header(s), 5-pos + 3-pos (W2 gap) | TBD (#65) | 1 set | ~0.2 | THT | Plug into the plate's terminal blocks |
 
-**Parts ≈ $9.60/board.** About 11 extended parts, so ≈ $33 in setup fees per order. Total for 2 boards is still inside the
-$70–110 estimate on #7.
+Parts ≈ $9.60/board. Order totals and fees live in [cost.md](cost.md) only.
 
-## Open questions
-- **Pin header pitch** (#8). Blocks the footprint.
-- **Input fuse:** a PTC rated ≥ 60 V on the DC side; the 1206L parts found are ≤ 33 V. Still to find.
-- Verify against datasheets before layout: QX173 AC rating and pinout, TPS54360B minimum on-time at 34 V → 3.3 V
-  (duty ≈ 10%, fine at 500 kHz), AHT20 self-heating placement.
-- Could cut fees: swap ext → basic where an equivalent exists (TVS, Schottky, USB-C).
+## Open
+- Plate header part: #65.
+- Cost-down swaps (SS56→SS210, drop USB ESD, PTC→pulse-rated resistor): #82.
+- Buck compensation and C2: #78 (values settled by simulation in #80).
+- AHT20-F stock: re-check before ordering (#82).
