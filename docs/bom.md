@@ -10,13 +10,14 @@ which JLC charges about $3 setup each per order.
 | HVAC switches | QX173-CuH-S PhotoMOS | C49023636 | 3 | 0.93 | Ext | 100 V / 1.25 A, AC-capable, silent, no snubber leakage. W1, Y1, G |
 | Switch clamp | SMBJ48CA TVS | C19077591 | 3 | 0.05 | Ext | Coil kickback; 48 V standoff is above the 42 V peak of 30 VAC, and the clamp stays under 100 V |
 | Input clamp | SMBJ48CA TVS | C19077591 | 1 | — | (same) | R–C surge |
+| Input resistor | 4.7 Ω 2512 2 W WF25P4R70FTL | C305271 | 1 | 0.06 | Ext | Replaces the PTC (#82); stock 3293 |
+| Buck input cap | 2.2 µF 100 V 1206 ×2 | (pick basic) | 2 | 0.05 | | C2 + C12 in parallel (#78) |
 | Rectifier | MB10S | C2488 | 1 | 0.03 | **Basic** | 24 VAC → ~34 VDC |
 | Bulk cap | 100 µF 63 V electrolytic | C2990945 | 1 | 0.05 | Ext (THT) | Holds up across the AC trough |
 | Buck | TPS54360B | C524806 | 1 | 0.76 | Ext | 60 V in, 3.3 V out; margin for 30 VAC transformers |
-| Buck diode | SS56 (60 V 5 A) | C3014015 | 1 | 0.03 | Ext | Catch diode |
+| Buck diode | SS210 (100 V 2 A, SMA) | C14996 | 1 | 0.03 | **Basic** | Catch diode (#82) |
 | Buck inductor | CYH74-33UH | C2879696 | 1 | 0.20 | Ext | 1.1 A |
 | USB | USB-C 16P | C2765186 | 1 | 0.08 | Ext | Flashing and power on the bench |
-| USB ESD | TPUSBLC6-2SC6 | C558442 | 1 | 0.05 | Ext | |
 | USB OR-ing | 1N5819WS | C191023 | 2 | 0.01 | **Basic** | USB 5 V and 24 VAC rails can't fight |
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
 | LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
@@ -27,6 +28,5 @@ Parts ≈ $9.60/board. Order totals and fees live in [cost.md](cost.md) only.
 
 ## Open
 - Plate header part: #65.
-- Cost-down swaps (SS56→SS210, drop USB ESD, PTC→pulse-rated resistor): #82.
-- Buck compensation and C2: #78 (values settled by simulation in #80).
+- Pulse rating of C305271 not checked against a datasheet (#82).
 - AHT20-F stock: re-check before ordering (#82).
