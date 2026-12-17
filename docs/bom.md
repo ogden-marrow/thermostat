@@ -22,11 +22,10 @@ which JLC charges about $3 setup each per order.
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
 | LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
 | Passives | R/C 0402/0603 | basic library | ~25 | ~0.01 | Basic | |
-| Plate pins | 5.08 mm male header(s), 5-pos + 3-pos (W2 gap) | TBD (#65) | 1 set | ~0.2 | THT | Plug into the plate's terminal blocks |
+| Plate pins | X6511WV-01H-C60D30 single pin, 0.64 mm square | C5242194 | 8 | — | THT | Plug into the plate's terminal blocks; 5.08 mm pitch, W2 gap (#65) |
 
 Parts ≈ $9.60/board. Order totals and fees live in [cost.md](cost.md) only.
 
 ## Open
-- Plate header part: #65.
 - Pulse rating of C305271 not checked against a datasheet (#82).
 - AHT20-F stock: re-check before ordering (#82).
