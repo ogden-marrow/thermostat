@@ -1,0 +1,24 @@
+[package]
+name = "thermo-host"
+version = "0.1.0"
+edition = "2024"
+description = "Full Matter Thermostat on Linux, driven by thermo-sim's room model (on-network commissioning)"
+
+[dependencies]
+thermo-core = { path = "../thermo-core" }
+thermo-sim = { path = "../thermo-sim" }
+thermo-matter = { path = "../thermo-matter" }
+thermo-label = { path = "../thermo-label" }
+rs-matter = { version = "0.5.1", features = ["os", "rustcrypto", "log", "send-sync"] }
+env_logger = "0.11"
+log = "0.4"
+futures-lite = "2"
+static_cell = "2"
+rand = "0.10"
+# rs-matter's timers need a time queue linked in on std hosts.
+embassy-time-queue-utils = { version = "0.3", features = ["generic-queue-64"] }
+
+[dev-dependencies]
+async-io = { version = "2", default-features = false }
+socket2 = { version = "0.6", features = ["all"] }
+rand_core = { version = "0.10", default-features = false }
