@@ -6,7 +6,7 @@
         "--transport",
         "stdio",
         "--profile",
-        "schematic_authoring",
+        "pcb_layout",
         "--project-dir",
         "/home/jpalenchar/Apps_That_I_Want/thermostat/hardware"
       ],
