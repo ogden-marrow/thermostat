@@ -22,11 +22,35 @@ fn parse_stl(text: &str) -> Vec<[f32; 3]> {
         .collect()
 }
 
+fn face_normal(a: [f32; 3], b: [f32; 3], c: [f32; 3]) -> [f32; 3] {
+    let u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+    let v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+    let n = [
+        u[1] * v[2] - u[2] * v[1],
+        u[2] * v[0] - u[0] * v[2],
+        u[0] * v[1] - u[1] * v[0],
+    ];
+    let len = (n[0] * n[0] + n[1] * n[1] + n[2] * n[2]).sqrt();
+    if len > 0.0 {
+        [n[0] / len, n[1] / len, n[2] / len]
+    } else {
+        [0.0, 0.0, 1.0]
+    }
+}
+
 fn usda(verts: &[[f32; 3]], color: [f32; 3]) -> String {
     let tris = verts.len() / 3;
     let mut pts = String::new();
     for v in verts {
         let _ = write!(pts, "({},{},{}),", v[0], v[1], v[2]);
+    }
+    // One flat normal per triangle, repeated for its three corners (faceVarying).
+    let mut nrm = String::new();
+    for t in verts.as_chunks::<3>().0 {
+        let n = face_normal(t[0], t[1], t[2]);
+        for _ in 0..3 {
+            let _ = write!(nrm, "({},{},{}),", n[0], n[1], n[2]);
+        }
     }
     let counts = vec!["3"; tris].join(",");
     let idx = (0..tris * 3)
@@ -42,14 +66,21 @@ fn usda(verts: &[[f32; 3]], color: [f32; 3]) -> String {
 )
 
 def Xform "Case" (
+    kind = "component"
     prepend apiSchemas = ["Preliminary_AnchoringAPI"]
 )
 {{
     uniform token preliminary:anchoring:type = "plane"
     uniform token preliminary:planeAnchoring:alignment = "vertical"
 
-    def Mesh "Body"
+    def Mesh "Body" (
+        prepend apiSchemas = ["MaterialBindingAPI"]
+    )
     {{
+        uniform bool doubleSided = 0
+        normal3f[] normals = [{nrm}] (
+            interpolation = "faceVarying"
+        )
         int[] faceVertexCounts = [{counts}]
         int[] faceVertexIndices = [{idx}]
         point3f[] points = [{pts}]
