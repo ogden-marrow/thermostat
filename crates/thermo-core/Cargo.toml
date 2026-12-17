@@ -1,0 +1,10 @@
+[package]
+name = "thermo-core"
+version = "0.1.0"
+edition = "2024"
+description = "Pure no_std thermostat control logic: modes, hysteresis, timers, interlocks"
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
