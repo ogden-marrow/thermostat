@@ -6,3 +6,6 @@ description = "Room + HVAC thermal model that drives thermo-core in closed loop"
 
 [dependencies]
 thermo-core = { path = "../thermo-core" }
+
+[dev-dependencies]
+proptest = "1"

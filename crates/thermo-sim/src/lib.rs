@@ -37,9 +37,9 @@ impl Default for Room {
 pub struct Scenario {
     pub name: &'static str,
     pub duration_s: u64,
-    pub outdoor_c: fn(u64) -> f64,
+    pub outdoor_c: Box<dyn Fn(u64) -> f64>,
     pub start_indoor_c: f64,
-    pub inputs: fn(u64) -> (Mode, FanMode, f32, f32),
+    pub inputs: Box<dyn Fn(u64) -> (Mode, FanMode, f32, f32)>,
     /// Times (s) the sensor stops reporting, as [from, to).
     pub sensor_dropout: Option<(u64, u64)>,
 }
@@ -160,42 +160,42 @@ pub fn scenarios() -> Vec<Scenario> {
         Scenario {
             name: "winter-heat",
             duration_s: 86_400,
-            outdoor_c: |t| diurnal(t, -5.0, 6.0),
+            outdoor_c: Box::new(|t| diurnal(t, -5.0, 6.0)),
             start_indoor_c: 17.0,
-            inputs: |_| (Mode::Heat, FanMode::Auto, 20.5, 25.0),
+            inputs: Box::new(|_| (Mode::Heat, FanMode::Auto, 20.5, 25.0)),
             sensor_dropout: None,
         },
         Scenario {
             name: "summer-cool",
             duration_s: 86_400,
-            outdoor_c: |t| diurnal(t, 30.0, 6.0),
+            outdoor_c: Box::new(|t| diurnal(t, 30.0, 6.0)),
             start_indoor_c: 27.0,
-            inputs: |_| (Mode::Cool, FanMode::Auto, 18.0, 23.5),
+            inputs: Box::new(|_| (Mode::Cool, FanMode::Auto, 18.0, 23.5)),
             sensor_dropout: None,
         },
         Scenario {
             name: "spring-auto",
             duration_s: 2 * 86_400,
-            outdoor_c: |t| diurnal(t, 16.0, 10.0),
+            outdoor_c: Box::new(|t| diurnal(t, 16.0, 10.0)),
             start_indoor_c: 21.0,
-            inputs: |_| (Mode::Auto, FanMode::Auto, 20.0, 24.0),
+            inputs: Box::new(|_| (Mode::Auto, FanMode::Auto, 20.0, 24.0)),
             sensor_dropout: None,
         },
         Scenario {
             name: "sensor-dropout",
             duration_s: 43_200,
-            outdoor_c: |t| diurnal(t, 0.0, 4.0),
+            outdoor_c: Box::new(|t| diurnal(t, 0.0, 4.0)),
             start_indoor_c: 19.0,
-            inputs: |_| (Mode::Heat, FanMode::Auto, 21.0, 25.0),
+            inputs: Box::new(|_| (Mode::Heat, FanMode::Auto, 21.0, 25.0)),
             sensor_dropout: Some((10_000, 14_000)),
         },
         Scenario {
             name: "user-toggling",
             duration_s: 21_600,
-            outdoor_c: |_| 33.0,
+            outdoor_c: Box::new(|_| 33.0),
             start_indoor_c: 26.0,
             // Flip Cool/Off every 7 minutes: the compressor must still never short-cycle.
-            inputs: |t| {
+            inputs: Box::new(|t| {
                 (
                     if (t / 420) % 2 == 0 {
                         Mode::Cool
@@ -206,7 +206,7 @@ pub fn scenarios() -> Vec<Scenario> {
                     18.0,
                     22.0,
                 )
-            },
+            }),
             sensor_dropout: None,
         },
     ]

@@ -24,7 +24,7 @@ fn all_scenarios_safe() {
         );
         if let Some(off) = r.shortest_cool_off_s {
             assert!(
-                off >= cfg.min_off_cool_s,
+                off >= cfg.min_off_s,
                 "{}: compressor short-cycled ({off} s off)",
                 sc.name
             );
