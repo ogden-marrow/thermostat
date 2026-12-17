@@ -49,5 +49,6 @@ Assembly = parts + extended fees + setup + stencil + labor + joints + PCB. Case 
 
 ## Findings
 - The $70–110 estimate on #7 was too low for 2 units. Real total ≈ **$150–175 shipped**, or ≈ $175–200 with the dev kit. Drivers: ~$34 of extended-part fees and ~$26 setup that don't shrink with volume, and a heavy 62 cm³ case.
+- Cost-down v1 (#82) takes about $25 off at 2 units (3 extended parts and an SLA case). The floor stays near **$125–135**, because ~8 unavoidable extended parts and the $25.56 standard setup are charged per order.
 - Biggest levers: (1) swap extended → basic parts where an equivalent exists (each swap saves $3.07; TVS, Schottky, USB-C, buck diode candidates); (2) SLA instead of MJF saves ~$16 at 2 units; (3) thinner case walls or a smaller lid cut print cost linearly; (4) if the THT parts go away (pin row to SMT, electrolytic to SMD), economic assembly ($8.18 setup) saves ~$17 more.
 - Per-unit cost falls with volume (2 units ≈ $76–86 each, 10 units ≈ $33–42 each), but the owner decided on 2.
