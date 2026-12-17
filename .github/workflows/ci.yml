@@ -27,7 +27,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get install -y --no-install-recommends ngspice
-      - name: Power-stage decks (each must print RESULT: PASS)
+      - name: "Power-stage decks (each must print RESULT: PASS)"
         working-directory: sim/spice
         run: |
           mkdir -p out
