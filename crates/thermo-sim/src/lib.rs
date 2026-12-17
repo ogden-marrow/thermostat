@@ -66,11 +66,49 @@ pub struct Report {
     pub on_during_fault_s: u64,
 }
 
+/// The room's state, advanced one second at a time. [`run`] and `thermo-host` both use it.
+#[derive(Clone, Copy, Debug)]
+pub struct Plant {
+    pub room: Room,
+    pub indoor_c: f64,
+    pub sensed_c: f64,
+    heat_frac: f64,
+    cool_frac: f64,
+}
+
+impl Plant {
+    pub fn new(room: Room, start_indoor_c: f64) -> Self {
+        Self {
+            room,
+            indoor_c: start_indoor_c,
+            sensed_c: start_indoor_c,
+            heat_frac: 0.0,
+            cool_frac: 0.0,
+        }
+    }
+
+    /// Move the sensor's lagged reading one second toward the room; returns it.
+    pub fn sense(&mut self) -> f64 {
+        self.sensed_c += (self.indoor_c - self.sensed_c) / sc_lag(&self.room);
+        self.sensed_c
+    }
+
+    /// Physics for one second with the given relays and outdoor temperature.
+    /// 1 s explicit Euler (stable: dt << C/UA).
+    pub fn advance(&mut self, out: Outputs, t_out: f64) {
+        let room = &self.room;
+        let k = 1.0 / room.ramp_s;
+        self.heat_frac += ((out.w1 as u8 as f64) - self.heat_frac) * k;
+        self.cool_frac += ((out.y1 as u8 as f64) - self.cool_frac) * k;
+        let q = room.ua_w_k * (t_out - self.indoor_c) + room.furnace_w * self.heat_frac
+            - room.ac_w * self.cool_frac;
+        self.indoor_c += q / room.capacity_j_k;
+    }
+}
+
 pub fn run(room: &Room, cfg: Config, sc: &Scenario) -> Report {
     let mut ctl = Controller::new(cfg, 0);
-    let mut t_in = sc.start_indoor_c;
-    let mut sensed = t_in;
-    let (mut heat_frac, mut cool_frac) = (0.0_f64, 0.0_f64);
+    let mut plant = Plant::new(*room, sc.start_indoor_c);
     let mut last_read: Option<Reading> = None;
     let mut prev = Outputs::default();
     let mut r = Report::default();
@@ -78,7 +116,7 @@ pub fn run(room: &Room, cfg: Config, sc: &Scenario) -> Report {
 
     for now in 0..sc.duration_s {
         // Sensor sample every 10 s with 0.01 °C quantization, unless dropped out.
-        sensed += (t_in - sensed) / sc_lag(room);
+        let sensed = plant.sense();
         let dropped = sc.sensor_dropout.is_some_and(|(a, b)| now >= a && now < b);
         if now % 10 == 0 && !dropped {
             last_read = Some(Reading {
@@ -123,18 +161,13 @@ pub fn run(room: &Room, cfg: Config, sc: &Scenario) -> Report {
         r.heat_on_s += out.w1 as u64;
         r.cool_on_s += out.y1 as u64;
 
-        // Physics, 1 s explicit Euler (stable: dt << C/UA).
-        let k = 1.0 / room.ramp_s;
-        heat_frac += ((out.w1 as u8 as f64) - heat_frac) * k;
-        cool_frac += ((out.y1 as u8 as f64) - cool_frac) * k;
         let t_out = (sc.outdoor_c)(now);
-        let q = room.ua_w_k * (t_out - t_in) + room.furnace_w * heat_frac - room.ac_w * cool_frac;
-        t_in += q / room.capacity_j_k;
+        plant.advance(out, t_out);
 
         if now % 60 == 0 {
             r.samples.push(Sample {
                 t_s: now,
-                indoor_c: t_in,
+                indoor_c: plant.indoor_c,
                 sensed_c: sensed,
                 outdoor_c: t_out,
                 out,
