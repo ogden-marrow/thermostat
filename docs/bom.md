@@ -18,7 +18,7 @@ which JLC charges about $3 setup each per order.
 | Buck diode | SS210 (100 V 2 A, SMA) | C14996 | 1 | 0.03 | **Basic** | Catch diode (#82) |
 | Buck inductor | CYH74-33UH | C2879696 | 1 | 0.20 | Ext | 1.1 A |
 | USB | USB-C 16P | C2765186 | 1 | 0.08 | Ext | Flashing and power on the bench |
-| USB OR-ing | 1N5819WS | C191023 | 2 | 0.01 | **Basic** | USB 5 V and 24 VAC rails can't fight |
+| USB OR-ing | 1N5819WS | C191023 | 1 | 0.01 | **Basic** | USB 5 V and 24 VAC rails can't fight |
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
 | LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
 | Passives | R/C 0402/0603 | basic library | ~25 | ~0.01 | Basic | |
