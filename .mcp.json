@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "kicad": {
+      "command": "/home/jpalenchar/tools/kicad-mcp-pro/.venv/bin/kicad-mcp-pro",
+      "args": ["--transport", "stdio", "--profile", "build", "--project-dir", "/home/jpalenchar/Apps_That_I_Want/thermostat/hardware"],
+      "env": { "KICAD_MCP_WORKSPACE_ROOT": "/home/jpalenchar/Apps_That_I_Want/thermostat/hardware" }
+    }
+  }
+}
