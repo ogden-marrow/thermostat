@@ -10,7 +10,7 @@
 * pessimistic extra the TI model ignores.
 .param gm=350u gmps=12 aol=10000 gbw=2.5e6
 .param fsw=486k
-.param r4=16.9k c4=4.7n c5=47p
+.param r4=3.01k c4=47n c5=220p   ; issue #78: was 16.9k/4.7n/47p (PM 27 deg worst case)
 .param r2=31.6k r3=10k
 .param cout=24u resr=3m
 .param rl=11
@@ -70,6 +70,10 @@ foreach cq 24 44
       end
       let fck = fc/1000
       echo "RES cout=$cq iout=$io hs=$hs | fc=$&fck kHz  PM=$&pm deg  GM=$&gmdb dB"
+      if pm < 45 or gmdb < 10
+        echo "CHECK FAIL: PM < 45 deg or GM < 10 dB"
+        let fails = fails + 1
+      end
       if $cq = 24 and $io = 0.3 and $hs = 0
         wrdata out/buck_loop_mid.csv db(T) ph
       end
@@ -78,6 +82,11 @@ foreach cq 24 44
       end
     end
   end
+end
+if fails > 0
+  echo "RESULT: FAIL ($&fails)"
+else
+  echo "RESULT: PASS"
 end
 quit
 .endc
