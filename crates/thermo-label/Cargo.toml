@@ -1,0 +1,8 @@
+[package]
+name = "thermo-label"
+version = "0.1.0"
+edition = "2024"
+description = "Per-unit Matter onboarding data: passcode, QR/manual codes, SVG label, factory data file"
+
+[dependencies]
+qrcode = { version = "0.14", default-features = false }
