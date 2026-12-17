@@ -1,0 +1,100 @@
+* PhotoMOS (QX173-CuH-S) switching a 24 VAC relay/contactor coil with an SMBJ48CA clamp (issue #30)
+* Run from sim/spice/:  ngspice -b switch.cir   (writes out/*.csv)
+*
+* Loop: transformer (24 or 30 VAC) -> coil (R + L, ~0.3 A) -> PhotoMOS output -> W1/Y1/G -> back to C.
+* The switch is opened at 16 phase angles of the line cycle (hardest cut = at current peak)
+* with a 10 us fall time (worse than the real, slower PhotoMOS turn-off).
+* Assumptions (not from the QX173 datasheet, which could not be fetched): Ron 1 ohm, Coff 50 pF.
+Vamp amp 0 DC 24
+Bsrc src 0 V = V(amp)*1.41421356*sin(2*3.14159265*60*time)
+Rs   src a   1
+* coil: R + L (alter rcoil / lcoil per case), 200 pF winding capacitance
+Rcoil a  b   40
+Lcoil b  c   0.183
+Cw   a  c    200p
+* PhotoMOS output: ron ~1 ohm, off 1 Gohm, 50 pF; ctl 1 V = on
+S1   c   d   ctl 0 SMOD
+.model SMOD SW(VT=0.5 VH=0.05 RON=1 ROFF=1G)
+Coff c   d   50p
+Vctl ctl 0 PULSE(1 0 0.2 10u 10u 1 2)
+Vret d   0   0
+* SMBJ48CA across the output (c-d): VBR 53.3-58.9 V, Vc 77.4 V @ 7.7 A max => ~56 V + 2.8 ohm
+DT1 c t1 DZ
+DT2 d t1 DZ
+.model DZ D(IS=1e-12 N=1 BV=56 IBV=1m RS=1.4 CJO=0)
+Vprobe d d2 0
+* (probe in the return leg only; clamp current = coil current while switch is open)
+
+.control
+set noaskquit
+option itl4=200 gmin=1e-10
+let fails = 0
+let T = 1/60
+foreach vac 24 30
+  foreach case 1 2 3
+    alter vamp dc = $vac
+    if $case = 1
+      alter rcoil = 40
+      alter lcoil = 0.183
+    end
+    if $case = 2
+      alter rcoil = 70
+      alter lcoil = 0.103
+    end
+    if $case = 3
+      alter rcoil = 28
+      alter lcoil = 0.2
+    end
+    let vworst = 0
+    let iworst = 0
+    let eworst = 0
+    let k = 0
+    while k < 16
+      let toff = 10*T + k*T/16
+      alter vctl pulse = [ 1 0 $&toff 10u 10u 1 2 ]
+      tran 5u 0.26 uic
+      let vsw = abs(v(c) - v(d))
+      meas tran vm MAX vsw from=0.1 to=0.26
+      let icoil = i(vret)
+      meas tran im MAX icoil from=0.1 to=0.26
+      if vm > vworst
+        let vworst = vm
+      end
+      if im > iworst
+        let iworst = im
+      end
+      if vm >= vworst
+        if $vac = 30 and $case = 1
+          wrdata out/switch_30v_worst.csv v(c,d) i(vret) v(src)
+        end
+        if $vac = 24 and $case = 1
+          wrdata out/switch_24v_worst.csv v(c,d) i(vret) v(src)
+        end
+      end
+      let k = k + 1
+    end
+    echo "RES vac=$vac case=$case | worst switch Vpk=$&vworst V  peak coil/clamp current=$&iworst A"
+    if vworst > 100
+      echo "CHECK FAIL: switch voltage $&vworst V exceeds 100 V (vac=$vac case=$case)"
+      let fails = fails + 1
+    end
+  end
+end
+* off-state leakage into the coil: Roff 1 Gohm || (Coff + TVS ~500 pF) at 30 VAC, coil 80 ohm
+alter vctl pulse = [ 0 0 0 1u 1u 1 2 ]
+alter vamp dc = 30
+alter rcoil = 40
+alter lcoil = 0.183
+tran 20u 0.2 uic
+let vlk = abs(v(a)-v(c))
+meas tran vleak MAX vlk from=0.1 to=0.2
+meas tran ileak MAX i(vret) from=0.1 to=0.2
+echo "LEAK coil voltage in off state = $&vleak V peak (30 VAC), current = $&ileak A"
+if fails = 0
+  echo "RESULT: PASS"
+else
+  echo "RESULT: FAIL"
+end
+quit
+.endc
+.end

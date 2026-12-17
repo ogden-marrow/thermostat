@@ -1,0 +1,89 @@
+* 24 VAC input -> MB10S bridge -> C1 bulk -> TPS54360B buck input (issue #30)
+* Run from sim/spice/:  ngspice -b supply.cir   (writes out/*.csv)
+*
+* Source: ideal sine behind Rs (transformer winding + wiring), floating (AC2 = Rc return "C").
+* Starts at the sine PEAK (cos) with C1 empty = worst-case inrush.
+* Load: buck + ESP32 as constant POWER (P = 3.3 V * Iout / 85 %), off below UVLO (4.3 V).
+
+Vamp amp 0 DC 24
+Bsrc src ac2 V = V(amp)*1.41421356*cos(2*3.14159265*60*time)
+Rref ac2 0 1G
+Rs   src a   2
+Rf   a   f   0.5
+Vsns f   ac1 0
+* SMBJ48CA across the AC input (bidirectional zener pair, VBR ~55 V, ~1.5 ohm dynamic)
+DT1  ac1 t1  DZ
+DT2  ac2 t1  DZ
+.model DZ D(IS=1e-12 N=1 BV=55 IBV=1m RS=1.5)
+* MB10S bridge: + = vb, - = 0 (board GND)
+.model DB D(IS=3e-9 N=1.9 RS=0.18)
+D1 ac1 vb DB
+D2 ac2 vb DB
+D3 0 ac1 DB
+D4 0 ac2 DB
+* C1 100 uF 63 V electrolytic, ESR 0.5 ohm; C2 2.2 uF X7R at buck VIN
+C1 vb c1x 100u IC=0
+Resr c1x 0 0.5
+C2 vb 0 2.2u IC=0
+* constant-power load, 0 below UVLO
+Vpw pw 0 DC 1.55   ; load power in W (alter per case); 0.4 A * 3.3 V / 0.85
+Bload vb 0 I = 0.5*(1+tanh((V(vb)-4.3)*5)) * V(pw)/max(V(vb),4.3)
+
+.ic v(vb)=0
+
+.control
+set noaskquit
+set wr_vecnames
+option noinit itl4=200 gmin=1e-10
+let fails = 0
+echo "CASE vac rs rf iout | vpk_bulk vmin_bulk ripple_pp i_in_pk(first cycles) i_in_rms"
+foreach a 18 24 26.4 30
+  foreach r 0.5 2 5
+    alter vamp dc = $a
+    alter rs = $r
+    tran 20u 0.6 uic
+    meas tran vmax MAX v(vb) from=0.5 to=0.6
+    meas tran vmin MIN v(vb) from=0.5 to=0.6
+    meas tran ipk MAX i(vsns) from=0 to=0.05
+    meas tran irms RMS i(vsns) from=0.5 to=0.6
+    let rip = vmax - vmin
+    echo "RES vac=$a rs=$r iload=0.4 | vmax=$&vmax vmin=$&vmin ripple=$&rip ipk_inrush=$&ipk irms=$&irms"
+    if vmax > 48
+      echo "CHECK FAIL: bulk peak $&vmax V exceeds SMBJ48CA standoff 48 V (vac=$a)"
+      let fails = fails + 1
+    end
+    if vmin < 8
+      echo "CHECK FAIL: bulk trough $&vmin V too close to buck dropout (vac=$a)"
+      let fails = fails + 1
+    end
+    if ipk > 35 and $r >= 2
+      echo "CHECK FAIL: inrush $&ipk A exceeds MB10S IFSM 35 A (rs=$r)"
+      let fails = fails + 1
+    end
+    if $a = 30 and $r = 0.5
+      wrdata out/supply_30v_rs0p5.csv v(vb) i(vsns) v(ac1,ac2)
+    end
+    if $a = 24 and $r = 2
+      wrdata out/supply_24v_rs2.csv v(vb) i(vsns) v(ac1,ac2)
+    end
+    if $a = 18 and $r = 5
+      wrdata out/supply_18v_rs5.csv v(vb) i(vsns) v(ac1,ac2)
+    end
+  end
+end
+* brown-out sweep: lowest VAC at which the trough still feeds the buck (Rs=2, 0.4 A burst)
+alter rs = 2
+foreach a 5 6 7 8 10 12 14 16
+  alter vamp dc = $a
+  tran 20u 0.6 uic
+  meas tran vmin2 MIN v(vb) from=0.5 to=0.6
+  echo "BROWN vac=$a vtrough=$&vmin2"
+end
+if fails = 0
+  echo "RESULT: PASS"
+else
+  echo "RESULT: FAIL"
+end
+quit
+.endc
+.end
