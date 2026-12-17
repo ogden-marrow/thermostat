@@ -165,9 +165,11 @@ pub struct LabelSize {
 }
 
 impl Default for LabelSize {
-    /// Conservative default until the lid interior is final (see docs/label.md).
+    /// Lid interior (enclosure/case.scad, depth 30): 120x92 outer, wall 2 -> 116x88 inside.
+    /// The LED light pipe (0,+30) and reset pinhole (0,-30) bound the free strip at
+    /// +-28.5 mm in y, so the label is 60x50: 3.5 mm clear of both, centred on the lid.
     fn default() -> Self {
-        Self { w: 40.0, h: 46.0 }
+        Self { w: 60.0, h: 50.0 }
     }
 }
 
@@ -209,17 +211,63 @@ pub fn label_svg(o: &Onboarding, serial: &str, size: LabelSize) -> String {
     )
 }
 
+/// SPAKE2+ verifier parameters (Matter spec 3.10, 3.9): PBKDF2-HMAC-SHA256 over the
+/// passcode as 4 little-endian bytes -> 80 bytes; w0 = first 40 (big-endian) mod n,
+/// w1 = last 40 mod n; W0 = w0, L = w1*P on P-256.
+pub const PBKDF2_ITERATIONS: u32 = 1000; // spec range 1000..=100000
+pub const SALT_LEN: usize = 32; // spec range 16..=32
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Verifier {
+    pub salt: Vec<u8>,
+    pub iterations: u32,
+    /// w0, 32 bytes big-endian.
+    pub w0: [u8; 32],
+    /// L, 65-byte uncompressed SEC1 point.
+    pub l: [u8; 65],
+}
+
+fn reduce40(b: &[u8]) -> p256::Scalar {
+    use p256::Scalar;
+    b.iter()
+        .fold(Scalar::ZERO, |a, &x| a * Scalar::from(256u64) + Scalar::from(x as u64))
+}
+
+pub fn verifier(passcode: u32, salt: &[u8], iterations: u32) -> Verifier {
+    use p256::{ProjectivePoint, elliptic_curve::sec1::ToEncodedPoint};
+    let mut out = [0u8; 80];
+    pbkdf2::pbkdf2_hmac::<sha2::Sha256>(&passcode.to_le_bytes(), salt, iterations, &mut out);
+    let w0 = reduce40(&out[..40]);
+    let w1 = reduce40(&out[40..]);
+    let l = (ProjectivePoint::GENERATOR * w1).to_affine().to_encoded_point(false);
+    Verifier {
+        salt: salt.to_vec(),
+        iterations,
+        w0: w0.to_bytes().into(),
+        l: l.as_bytes().try_into().unwrap(),
+    }
+}
+
+fn hex(b: &[u8]) -> String {
+    b.iter().map(|x| format!("{x:02x}")).collect()
+}
+
 /// Factory data file, format `thermo-factory-v1`: UTF-8, one `key=value` per line, `#` comments.
-pub fn factory_data(o: &Onboarding, serial: &str) -> String {
+pub fn factory_data(o: &Onboarding, serial: &str, v: &Verifier) -> String {
     format!(
         "# thermo-factory-v1\nformat=thermo-factory-v1\nserial={serial}\nvendor_id={}\nproduct_id={}\n\
-discriminator={}\npasscode={:08}\nmanual_code={}\nqr_payload={}\n",
+discriminator={}\npasscode={:08}\nmanual_code={}\nqr_payload={}\n\
+spake2p_salt={}\nspake2p_iterations={}\nspake2p_w0={}\nspake2p_l={}\n",
         o.vendor_id,
         o.product_id,
         o.discriminator,
         o.passcode,
         o.manual_code(false),
-        o.qr_payload()
+        o.qr_payload(),
+        hex(&v.salt),
+        v.iterations,
+        hex(&v.w0),
+        hex(&v.l)
     )
 }
 
@@ -238,6 +286,27 @@ mod tests {
         let mut o = Onboarding::new(vid, pid, 12345679, 2560).unwrap();
         o.flow = flow;
         o
+    }
+
+    #[test]
+    fn verifier_vector() {
+        // connectedhomeip spake2p tool defaults: passcode 20202021, salt "SPAKE2P Key Salt", 1000 iterations;
+        // verifier = w0 || L, base64 as printed by the tool / used in the test commissioning data.
+        let v = verifier(20202021, b"SPAKE2P Key Salt", 1000);
+        let mut all = v.w0.to_vec();
+        all.extend_from_slice(&v.l);
+        let b64 = "uWFwqugDNGiEck/po7KHwwMwwqZgN10XuyBajPGuyzUEV/iree4lOrao5GuwnlQ65CJzbeUB49s31EH+NEkg0JVI5MGCQGMMT/SRPFNRODm3wH/MBiehuFc6FJ/NH6Rmzw==";
+        const A: &[u8] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        let (mut acc, mut bits, mut dec) = (0u32, 0, Vec::new());
+        for c in b64.bytes().filter(|&c| c != b'=') {
+            acc = (acc << 6) | A.iter().position(|&a| a == c).unwrap() as u32;
+            bits += 6;
+            if bits >= 8 {
+                bits -= 8;
+                dec.push((acc >> bits) as u8);
+            }
+        }
+        assert_eq!(all, dec);
     }
 
     #[test]
@@ -309,8 +378,8 @@ mod tests {
         let svg = label_svg(&default_payload(), "TH-0001", LabelSize::default());
         let c = default_payload().manual_code(false);
         let pretty = format!("{}-{}-{}", &c[..4], &c[4..7], &c[7..]);
-        assert!(svg.contains("width=\"40mm\"") && svg.contains(&pretty));
+        assert!(svg.contains("width=\"60mm\"") && svg.contains(&pretty));
         assert!(svg.contains("TH-0001"));
-        assert!(factory_data(&default_payload(), "TH-0001").contains("passcode=00002048"));
+        assert!(factory_data(&default_payload(), "TH-0001", &verifier(2048, b"0123456789abcdef", 1000)).contains("passcode=00002048"));
     }
 }

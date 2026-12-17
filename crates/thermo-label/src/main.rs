@@ -1,5 +1,5 @@
 use std::{fs, io::Read, path::PathBuf, process::exit};
-use thermo_label::{LabelSize, Onboarding, factory_data, label_svg};
+use thermo_label::{LabelSize, Onboarding, PBKDF2_ITERATIONS, SALT_LEN, factory_data, label_svg, verifier};
 
 const USAGE: &str = "usage: thermo-label --out DIR [--count N] [--start-serial N] [--prefix TH-] \
 [--vendor-id 0xFFF1] [--product-id 0x8001] [--size WxH_mm]\n\
@@ -64,6 +64,11 @@ fn main() {
     for i in 0..count {
         let serial = format!("{prefix}{:04}", start + i);
         let o = Onboarding::random(vid, pid, &mut rng);
+        let mut salt = [0u8; SALT_LEN];
+        for c in salt.chunks_mut(4) {
+            c.copy_from_slice(&rng().to_le_bytes());
+        }
+        let v = verifier(o.passcode, &salt, PBKDF2_ITERATIONS);
         fs::write(
             out.join(format!("{serial}.svg")),
             label_svg(&o, &serial, size),
@@ -71,7 +76,7 @@ fn main() {
         .unwrap();
         fs::write(
             out.join(format!("{serial}.factory")),
-            factory_data(&o, &serial),
+            factory_data(&o, &serial, &v),
         )
         .unwrap();
         index += &format!(
