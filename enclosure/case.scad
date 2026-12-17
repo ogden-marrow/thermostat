@@ -2,11 +2,13 @@
 // All dimensions in mm. Values marked MEASURE come from AAA photogrammetry
 // (issues #8, #9) and must be confirmed by the fit-test jig before ordering.
 
-part = "assembly"; // "base" | "lid" | "jig" | "closed" | "assembly"
+include <plate.scad>   // wall plate: plate_t, tb_top, plate()
+
+part = "assembly"; // "base" | "lid" | "jig" | "closed" | "assembly" | "fit" | "fit_jig" (case/jig on the plate, see fit-test.md)
 
 // --- Outer body: matches the 2020NC footprint (Braeburn spec 120 x 92 mm) ---
 W = 120; H = 92;
-depth = 22;          // thinner than the 35 mm original: no batteries, no screen
+depth = 30;          // was 22: fit test (docs/fit-test.md) showed the ~23 mm terminal blocks need a PCB at z>=15 above the back
 wall = 2.0; back = 2.5; r = 6;
 
 // --- Pin row: 9 positions, Rh Rc Y1 G W1 (W2 gap) O B C, left to right on the plate ---
@@ -14,15 +16,21 @@ pin_pitch = 5.08;    // scan: 40.75 mm over 8 pitches = 5.09; standard 0.2" plug
 pin_count = 9;
 pin_row_x = -5.0;    // row centre (scan)
 pin_row_y = -16.5;   // socket-opening row (scan)
-pin_slot_h = 4;
 
 // --- Plate hooks the body latches onto (scan). Not symmetric: the top pair sits left. ---
 hooks = [[-47.2, 33.2], [31.6, 36.3], [-43.7, -32.7], [43.4, -33.4]];  // TL TR BL BR
-hook_w = 12;   hook_h = 9;     // receiver pocket, scan footprint 11x8 mm + clearance
-plate_w = 116.8; plate_h = 81.5; // existing plate outline (scan); the body must cover it
+hook_w = 13;   hook_h = 10;    // receiver pocket: scan footprint 11x8 + 1 mm each side (scan error is +-2% = +-0.9 mm at x=47)
+// plate outline etc.: see plate.scad (included at the bottom)
 // --- PCB ---
-pcb_w = 104; pcb_h = 74; pcb_t = 1.6; standoff = 4; screw_d = 2.2;
-pcb_holes = [[-48,-33],[48,-33],[-48,33],[48,33]];
+pcb_w = 104; pcb_h = 74; pcb_t = 1.6; screw_d = 2.2;
+// Plate frame: case back sits on the plate face (z = plate_t above the wall).
+block_h = tb_top - plate_t;   // blocks rise 13 mm above the case back
+housing_gap = 2;                                         // plug housing between block top and PCB underside (ASSUMED)
+pcb_under = block_h + housing_gap;                       // PCB underside above case back face
+standoff = pcb_under - back;                             // boss height above the inner back face
+blocks = [[-15.7, -13.7, 5], [10.4, -14.5, 3]]; block_y = 10; block_clr = 0.8; // pockets for the blocks
+pin_len = housing_gap + 6; pin_d = 1.0;                  // jig pins reach 6 mm into the (assumed) sockets
+pcb_holes = [[-30,-33],[30,-33],[-30,28],[14,28]];  // moved off the hooks (old +-48,+-33 sat inside 3 receivers); layout must follow
 
 $fn = 48;
 
@@ -43,8 +51,8 @@ module base() {
       }
       for (p = pcb_holes) translate([p[0], p[1], 0]) cylinder(d = 6, h = back + standoff);
     }
-    // pin row window through the back
-    translate([pin_row_x, pin_row_y, 0]) cube([pin_pitch * pin_count + 2, pin_slot_h, 20], center = true);
+    // pockets through the back for the two terminal blocks
+    for (b = blocks) translate([b[0], b[1], 0]) cube([b[2]*pin_pitch + 2*block_clr, block_y + 2*block_clr, 20], center = true);
     // receivers for the plate's 4 hooks
     for (h = hooks) translate([h[0], h[1], 0]) cube([hook_w, hook_h, 20], center = true);
     // PCB screw holes
@@ -74,13 +82,26 @@ module lid() {
   }
 }
 
-// Fit-test jig: back plate with hook receivers + pin dummy holes only. Print this first.
+// Fit-test jig: latch frame (back plate with hook receivers + block pockets) and a pin carrier bar standing
+// where the PCB header will be, with dummy pins that plug the sockets. PRINT UPSIDE DOWN (rim + bar on the bed,
+// pins pointing up): no supports. Seat it on the real plate: hooks must enter the receivers and the 8 pins the sockets.
+// The jig is exactly the interface the board needs, so if it seats the PCB will.
 module jig() {
+  gx = (blocks[0][0] + blocks[0][2]*pin_pitch/2 + block_clr + blocks[1][0] - blocks[1][2]*pin_pitch/2 - block_clr) / 2;
+  jig_top = pcb_under + 2;
   difference() {
-    rrect(W, H, r, back);
-    for (h = hooks) translate([h[0], h[1], 0]) cube([hook_w, hook_h, 20], center = true);
-    for (i = [0:pin_count-1])
-      translate([pin_row_x + (i - (pin_count-1)/2) * pin_pitch, pin_row_y, 0]) cylinder(d = 1.2, h = 20, center = true);
+    union() {
+      rrect(W, H, r, back);
+      linear_extrude(jig_top) difference() { offset(r) offset(-r) square([W, H], center = true);
+                                              offset(r - wall) offset(-(r - wall)) square([W - 2*wall, H - 2*wall], center = true); }
+      translate([gx, pin_row_y, back]) translate([-1.5, -2.5, 0]) cube([3, 5, pcb_under - back + 2]);   // post to the bar
+      translate([pin_row_x, pin_row_y, pcb_under + 1]) cube([pin_pitch * pin_count + 4, 6, 2], center = true); // carrier bar
+      for (i = [0:pin_count-1]) if (i != 5)
+        translate([pin_row_x + (i - (pin_count-1)/2) * pin_pitch, pin_row_y, pcb_under - pin_len])
+          cylinder(d = pin_d, h = pin_len + 0.1, $fn = 24);
+    }
+    for (h = hooks) translate([h[0], h[1], 0]) cube([hook_w, hook_h, 2*back + 1], center = true);
+    for (b = blocks) translate([b[0], b[1], 0]) cube([b[2]*pin_pitch + 2*block_clr, block_y + 2*block_clr, 2*back + 1], center = true);
   }
 }
 
@@ -88,5 +109,15 @@ if (part == "base") base();
 else if (part == "lid") lid();
 else if (part == "jig") jig();
 else if (part == "closed") { base(); translate([0, 0, depth / 2]) lid(); }  // as it sits on the wall, back at z=0
-else { base(); color("seagreen") translate([0, 0, back + standoff]) cube([pcb_w, pcb_h, pcb_t], center = true);
+else if (part == "assembly") { base(); color("seagreen") translate([0, 0, back + standoff]) cube([pcb_w, pcb_h, pcb_t], center = true);
        translate([0, 0, depth + 5]) rotate([180, 0, 0]) translate([0,0,-depth/2]) lid(); }
+
+// Fit test: wall plate (plate.scad) with the case/jig sitting on the plate face.
+module fit_case() {
+  translate([0, 0, plate_t]) {
+    base();
+    color("seagreen") translate([0, 0, pcb_under + pcb_t / 2]) cube([pcb_w, pcb_h, pcb_t], center = true);
+  }
+}
+if (part == "fit") { color("silver") plate(); fit_case(); }
+else if (part == "fit_jig") { color("silver") plate(); translate([0, 0, plate_t]) jig(); }
