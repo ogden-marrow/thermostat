@@ -12,9 +12,9 @@ electrically checked, not yet pretty. Tidying it into wired blocks is cosmetic a
 | Block | Parts | Notes |
 |---|---|---|
 | Plate connector J1 | 1 Rh, 2 Rc, 3 Y1, 4 G, 5 W1, 6 W2, 7 O, 8 B, 9 C | 5.08 mm, part TBD. 6/7/8 no-connect |
-| 24 VAC in | F1 (PTC ≥60 V, **placeholder, part TBD**) in the Rc feed → D1 SMBJ48CA across → D2 MB10S → C1 100 µF 63 V | Fuse protects only our supply; the relays take Rc before it |
-| Buck U2 TPS54360B | R1 200k RT (~500 kHz), C3 100n BOOT, D5 SS56, L1 33 µH, R2 31.6k / R3 10k FB (0.8 V × 4.16 = 3.33 V), R4 16.9k + C4 4.7n + C5 47p comp, C6/C7 22 µF out, C2 2.2 µF 100 V in | EN left open (internal pull-up → always on). Comp values are a first pass from TI's equations; check with WEBENCH before layout |
-| USB-C J2 | CC1/CC2 5.1k to GND, U3 TPUSBLC6-2SC6 on D+/D−, VBUS to the ESD VBUS pin | SBU no-connect |
+| 24 VAC in | R16 4.7 Ω 2512 2 W (C305271, replaces the PTC, #82) in the Rc feed → D1 SMBJ48CA across → D2 MB10S → C1 100 µF 63 V | Series R limits inrush and supply fault current for our supply only; the relays take Rc before it. Thick-film, not a fusible part; the pulse curve was not checked against a datasheet |
+| Buck U2 TPS54360B | R1 200k RT (~500 kHz), C3 100n BOOT, D5 SS210 (C14996, basic, SMA), L1 33 µH, R2 31.6k / R3 10k FB (0.8 V × 4.16 = 3.33 V), R4 3.01k + C4 47n + C5 220p comp (#78, simulated in #80), C6/C7 22 µF out, C2 + C12 2.2 µF 100 V in parallel | EN left open (internal pull-up → always on). |
+| USB-C J2 | CC1/CC2 5.1k to GND, D+/D− straight to the ESP32 (TPUSBLC6 removed, #82; no on-board USB ESD) | SBU no-connect |
 | OR-ing | D3 1N5819WS VBUS → VIN_BUCK, D4 1N5819WS VRECT → VIN_BUCK | |
 | MCU U1 ESP32-C6-MINI-1-N4 | IO13 = D+, IO12 = D−; EN: R7 10k + C10 1 µF + SW1; IO9 BOOT: R8 10k + SW2; IO8 strap: R15 10k pull-up; IO21 → R9 1k → green LED | C8 10 µF + C9 100 nF |
 | Sensor U4 AHT20-F | SDA IO22, SCL IO23, R10/R11 4.7k pull-ups, C11 100 nF | |
@@ -40,10 +40,9 @@ symbols for the exact LCSC part, checked against the KiCad library symbols:
 - QX173-CuH-S (C49023636): 1 anode, 2 cathode, 3/4 drain (output).
 - MB10S (C2488): 1 +, 2 −, 3/4 AC (matches KiCad MB8S symbol, used with value MB10S).
 - AHT20-F (C3012622): **6-pin**: 1 NC, 2 VDD, 3 SCL, 4 SDA, 5 GND, 6 NC (not the 4-pin AHT20).
-- TPUSBLC6-2SC6 (C558442): same as USBLC6-2SC6 (1/6 I/O1, 3/4 I/O2, 2 GND, 5 VBUS).
 - USB-C C2765186: standard 16P USB 2.0 names.
 - TPS54360B and ESP32-C6-MINI-1: KiCad library symbols (TI / Espressif pin numbers).
 
 ## Open
-- F1 PTC part (≥60 V). J1 header part. AHT20-F and CYH74 footprints (assign at layout).
+- J1 header part (#65): no stocked 5.08 mm male pin header found on JLC; the only 5.08 hit (C669317) is a right-angle female socket. Left as TBD. AHT20-F and CYH74 footprints (assign at layout).
 - Verify compensation and RT against TI's calculator.
