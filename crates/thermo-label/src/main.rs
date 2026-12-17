@@ -1,5 +1,7 @@
 use std::{fs, io::Read, path::PathBuf, process::exit};
-use thermo_label::{LabelSize, Onboarding, PBKDF2_ITERATIONS, SALT_LEN, factory_data, label_svg, verifier};
+use thermo_label::{
+    LabelSize, Onboarding, PBKDF2_ITERATIONS, SALT_LEN, factory_data, label_svg, verifier,
+};
 
 const USAGE: &str = "usage: thermo-label --out DIR [--count N] [--start-serial N] [--prefix TH-] \
 [--vendor-id 0xFFF1] [--product-id 0x8001] [--size WxH_mm]\n\

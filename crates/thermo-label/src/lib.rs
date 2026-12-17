@@ -229,8 +229,9 @@ pub struct Verifier {
 
 fn reduce40(b: &[u8]) -> p256::Scalar {
     use p256::Scalar;
-    b.iter()
-        .fold(Scalar::ZERO, |a, &x| a * Scalar::from(256u64) + Scalar::from(x as u64))
+    b.iter().fold(Scalar::ZERO, |a, &x| {
+        a * Scalar::from(256u64) + Scalar::from(x as u64)
+    })
 }
 
 pub fn verifier(passcode: u32, salt: &[u8], iterations: u32) -> Verifier {
@@ -239,7 +240,9 @@ pub fn verifier(passcode: u32, salt: &[u8], iterations: u32) -> Verifier {
     pbkdf2::pbkdf2_hmac::<sha2::Sha256>(&passcode.to_le_bytes(), salt, iterations, &mut out);
     let w0 = reduce40(&out[..40]);
     let w1 = reduce40(&out[40..]);
-    let l = (ProjectivePoint::GENERATOR * w1).to_affine().to_encoded_point(false);
+    let l = (ProjectivePoint::GENERATOR * w1)
+        .to_affine()
+        .to_encoded_point(false);
     Verifier {
         salt: salt.to_vec(),
         iterations,
@@ -380,6 +383,13 @@ mod tests {
         let pretty = format!("{}-{}-{}", &c[..4], &c[4..7], &c[7..]);
         assert!(svg.contains("width=\"60mm\"") && svg.contains(&pretty));
         assert!(svg.contains("TH-0001"));
-        assert!(factory_data(&default_payload(), "TH-0001", &verifier(2048, b"0123456789abcdef", 1000)).contains("passcode=00002048"));
+        assert!(
+            factory_data(
+                &default_payload(),
+                "TH-0001",
+                &verifier(2048, b"0123456789abcdef", 1000)
+            )
+            .contains("passcode=00002048")
+        );
     }
 }
