@@ -30,6 +30,7 @@ h2{font:700 22px "Space Grotesk",sans-serif;margin:22px 0 8px}
 table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:last-child{text-align:right;font-weight:600}
 .est{color:var(--mute);font-weight:400;font-size:13px;display:block}
+#drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:600;min-height:44px}#drop.on{border-color:#0b0b0b;background:var(--mint);color:#0b0b0b}#pick{display:none}#sent{padding-left:18px;font-size:14px}
 .small{font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -52,6 +53,10 @@ td:last-child{text-align:right;font-weight:600}
 <li>Tap the round shutter button to take a photo. Take one head-on and one from the side.</li>
 <li>Send the photos in the Claude chat, and they get logged on issue #45.</li>
 </ol>
+<h2>Send scans and photos to Claude</h2>
+<p class="small">Scan the wall plate with Scaniverse, Polycam or 3d Scanner App, export as <b>OBJ</b> or <b>ASCII PLY</b> (point cloud), and drop it here with your AR photos. Up to 32 MB per file. Larger: use the app's "reduce" option, or attach it in the chat.</p>
+<input id="pick" type="file" multiple accept="image/*,.obj,.ply,.xyz,.pts,.csv,.txt"><label id="drop" for="pick">Choose or drop files</label>
+<ul id="sent"></ul>
 <h2>Size</h2>
 <table id="dims"></table>
 <p class="small">Estimates come from photos with an AAA battery for scale. They will be confirmed with a ruler and a printed test piece.</p>
@@ -62,6 +67,24 @@ td:last-child{text-align:right;font-weight:600}
 {
 const dims=[["Width × height","120 × 92 mm","matches the old body"],["Depth","22 mm","old body is 35 mm"],["Pin spacing","5.5 mm","estimate ±0.3, needs ruler"],["Hook spacing","84 × 64 mm","rough estimate"],["Screen","none","control from Home Assistant"]];
 document.getElementById('dims').innerHTML=dims.map(([a,b,c])=>`<tr><td>${a}<span class="est">${c}</span></td><td>${b}</td></tr>`).join('');
+const drop=document.getElementById('drop'),pick=document.getElementById('pick'),sent=document.getElementById('sent');
+let store=null;(window.claude?.use?.("assets")??Promise.resolve(null)).then(a=>{store=a;if(!a)drop.textContent="Uploads need edit access to this page. Attach the files in the chat instead."});
+const textType=n=>/\.csv$/i.test(n)?"text/csv":"text/plain";
+function row(msg){const li=document.createElement('li');li.textContent=msg;sent.prepend(li);return li}
+async function send(files){
+ if(!store){row("Uploads aren't available here. Attach the files in the chat instead.");return}
+ for(const f of files){
+  const li=row(f.name+": sending…");
+  const img=/^image\//.test(f.type);
+  if(!img&&/\.ply$/i.test(f.name)){const head=new TextDecoder().decode(await f.slice(0,300).arrayBuffer());if(/format binary/.test(head)){li.textContent=f.name+": this PLY is binary. Export as ASCII PLY or OBJ.";continue}}
+  try{const r=await store.upload(f,img?undefined:{type:textType(f.name)});li.textContent=f.name+": sent ("+(r.sizeBytes/1e6).toFixed(1)+" MB). Tell Claude in the chat."}
+  catch(e){li.textContent=f.name+": "+(e?.code==="too_large"?"over 32 MB. Reduce it in the scan app or attach it in the chat.":e?.code==="unsupported_type"?(e.message||"unsupported type"):"failed ("+(e?.code||"error")+")")}
+ }
+}
+pick.addEventListener('change',()=>{send([...pick.files]);pick.value=''});
+for(const ev of['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')});
+for(const ev of['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')});
+drop.addEventListener('drop',e=>send([...e.dataTransfer.files]));
 const stage=document.getElementById('stage');
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(r.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,4/3,1,2000);cam.position.set(0,-30,330);
