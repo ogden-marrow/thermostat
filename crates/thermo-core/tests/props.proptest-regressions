@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc 54db2403ca60b8aa6d5f11e3c664a04776bdb97e3a7fa6ab594dff076a16e6c1 # shrinks to ticks = [Tick { dt: 14, mode: Off, fan: Auto, heat: 0.0, cool: 0.0, temp: None, reading_age: 0 }, Tick { dt: 71, mode: Off, fan: Auto, heat: 0.0, cool: 0.0, temp: None, reading_age: 0 }, Tick { dt: 70, mode: Heat, fan: Auto, heat: 28.649147, cool: 0.0, temp: Some(5.0), reading_age: 0 }, Tick { dt: 59, mode: Heat, fan: Auto, heat: 0.0, cool: 0.0, temp: Some(5.0), reading_age: 0 }, Tick { dt: 86, mode: Cool, fan: Auto, heat: 0.0, cool: 0.0, temp: Some(23.982534), reading_age: 0 }]
