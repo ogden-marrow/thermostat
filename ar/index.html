@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thermostat case AR preview</title>
+<meta name="claude:search" content="A 3D and augmented-reality preview of a small white thermostat case. Spin the model on screen, or open it in AR on an iPhone to see it at true size on a wall next to the old thermostat and take photos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0b0b);--ink:light-dark(#0b0b0b,#f4f4f4);--mint:#b8f5d0;--mute:light-dark(#555,#aaa);--line:light-dark(#e6e6e6,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+header{padding:20px 16px 8px;max-width:1240px;margin:auto}
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Space Grotesk",sans-serif;margin:0 0 6px}
+header p{margin:0;color:var(--mute);max-width:62ch}
+main{max-width:1240px;margin:auto;padding:12px 16px 40px;display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#stage{background:var(--mint);border-radius:14px;aspect-ratio:4/3;width:100%;position:relative;overflow:hidden;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+#hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#0b0b0b}
+.ar{display:flex;align-items:center;gap:14px;background:#0b0b0b;color:#fff;border-radius:14px;padding:16px;text-decoration:none;min-height:44px}
+.ar img{width:64px;height:48px;border-radius:8px;background:var(--mint)}
+.ar b{font:700 20px "Space Grotesk",sans-serif;display:block}
+.ar span{font-size:14px;color:#cfcfcf}
+.ar:focus-visible,button:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+ol{padding-left:20px;margin:0}li{margin:6px 0}
+h2{font:700 22px "Space Grotesk",sans-serif;margin:22px 0 8px}
+table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:last-child{text-align:right;font-weight:600}
+.est{color:var(--mute);font-weight:400;font-size:13px;display:block}
+.small{font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<header>
+<h1>Thermostat case, on your wall</h1>
+<p>Version 0 of the case at true size. Spin it here, then open it in AR on your iPhone to see it next to the old thermostat.</p>
+</header>
+<main>
+<section>
+<div id="stage"><div id="hint">Drag to turn</div></div>
+</section>
+<section>
+<a class="ar" rel="ar" href="/_blob/35a330b4eb4901e5d5f000bbd33ef27f"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><b>View on your wall</b><span>Opens Apple AR Quick Look (iPhone Safari)</span></div></a>
+<p class="small">Nothing happens? Open this page in Safari, or open <a href="/_blob/35a330b4eb4901e5d5f000bbd33ef27f">case.usdz</a> directly. The file from the chat also opens in AR from the Files app.</p>
+<h2>Taking the photos</h2>
+<ol>
+<li>Point at the wall beside the old thermostat and move the phone slowly until the case snaps to the wall.</li>
+<li>Drag it next to, or over, the old thermostat. It's shown at real size, so don't pinch to resize.</li>
+<li>Tap the round shutter button to take a photo. Take one head-on and one from the side.</li>
+<li>Send the photos in the Claude chat, and they get logged on issue #45.</li>
+</ol>
+<h2>Size</h2>
+<table id="dims"></table>
+<p class="small">Estimates come from photos with an AAA battery for scale. They will be confirmed with a ruler and a printed test piece.</p>
+</section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const dims=[["Width × height","120 × 92 mm","matches the old body"],["Depth","22 mm","old body is 35 mm"],["Pin spacing","5.5 mm","estimate ±0.3, needs ruler"],["Hook spacing","84 × 64 mm","rough estimate"],["Screen","none","control from Home Assistant"]];
+document.getElementById('dims').innerHTML=dims.map(([a,b,c])=>`<tr><td>${a}<span class="est">${c}</span></td><td>${b}</td></tr>`).join('');
+const stage=document.getElementById('stage');
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,4/3,1,2000);cam.position.set(0,-30,330);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a90,1.0));const d=new THREE.DirectionalLight(0xffffff,0.7);d.position.set(80,120,200);scene.add(d);
+const pivot=new THREE.Group();scene.add(pivot);
+function size(){const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();}
+const ro=new ResizeObserver(size);ro.observe(stage);
+fetch('closed.stl.txt').then(x=>x.text()).then(t=>{
+ const v=[];for(const m of t.matchAll(/vertex\s+(\S+)\s+(\S+)\s+(\S+)/g))v.push(+m[1],+m[2],+m[3]);
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();
+ const mesh=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:0xf2f2ee,roughness:0.6}));mesh.position.z=-11;pivot.add(mesh);
+});
+let rx=-0.25,ry=0.5,drag=null;
+stage.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY];stage.setPointerCapture(e.pointerId)});
+stage.addEventListener('pointermove',e=>{if(!drag)return;ry+=(e.clientX-drag[0])*0.01;rx+=(e.clientY-drag[1])*0.01;drag=[e.clientX,e.clientY]});
+stage.addEventListener('pointerup',()=>drag=null);
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+(function loop(){if(!drag&&!still)ry+=0.004;pivot.rotation.set(rx,ry,0);r.render(scene,cam);requestAnimationFrame(loop)})();
+}
+</script>
+</body>
+</html>

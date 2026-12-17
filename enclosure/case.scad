@@ -2,7 +2,7 @@
 // All dimensions in mm. Values marked MEASURE come from AAA photogrammetry
 // (issues #8, #9) and must be confirmed by the fit-test jig before ordering.
 
-part = "assembly"; // "base" | "lid" | "jig" | "assembly"
+part = "assembly"; // "base" | "lid" | "jig" | "closed" | "assembly"
 
 // --- Outer body: matches the 2020NC footprint (Braeburn spec 120 x 92 mm) ---
 W = 120; H = 92;
@@ -68,8 +68,8 @@ module lid() {
     }
     translate([30, -H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);   // sensor vents
     translate([30, H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);    // exhaust
-    translate([0, 30, 0]) cylinder(d = 3, h = 20, center = true);      // LED light pipe
-    translate([0, -30, 0]) cylinder(d = 2, h = 20, center = true);     // pinhole: commission/reset button
+    translate([0, 30, 0]) cylinder(d = 3, h = 60, center = true);      // LED light pipe
+    translate([0, -30, 0]) cylinder(d = 2, h = 60, center = true);     // pinhole: commission/reset button
   }
 }
 
@@ -87,5 +87,6 @@ module jig() {
 if (part == "base") base();
 else if (part == "lid") lid();
 else if (part == "jig") jig();
+else if (part == "closed") { base(); translate([0, 0, depth / 2]) lid(); }  // as it sits on the wall, back at z=0
 else { base(); color("seagreen") translate([0, 0, back + standoff]) cube([pcb_w, pcb_h, pcb_t], center = true);
        translate([0, 0, depth + 5]) rotate([180, 0, 0]) translate([0,0,-depth/2]) lid(); }
