@@ -30,7 +30,8 @@ h2{font:700 22px "Space Grotesk",sans-serif;margin:22px 0 8px}
 table{border-collapse:collapse;width:100%;font-size:15px}td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
 td:last-child{text-align:right;font-weight:600}
 .est{color:var(--mute);font-weight:400;font-size:13px;display:block}
-#drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:600;min-height:44px}#drop.on{border-color:#0b0b0b;background:var(--mint);color:#0b0b0b}#pick{display:none}#sent{padding-left:18px;font-size:14px}
+#drop{display:block;border:2px dashed var(--line);border-radius:12px;padding:18px;text-align:center;cursor:pointer;font-weight:600;min-height:44px}#drop.on{border-color:#0b0b0b;background:var(--mint);color:#0b0b0b}#pick{display:none}.row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}.row input,.row select{font-size:16px;min-height:44px}#cloud{position:relative;aspect-ratio:4/3;background:#111;border-radius:14px;overflow:hidden;touch-action:none}#cloud canvas{width:100%;height:100%;display:block}#cinfo{position:absolute;left:10px;top:8px;color:#ddd;font-size:13px}#meas{font-size:16px;color:var(--ink);font-weight:600}
+#sent{padding-left:18px;font-size:14px}
 .small{font-size:13px;color:var(--mute)}
 </style>
 </head>
@@ -44,8 +45,8 @@ td:last-child{text-align:right;font-weight:600}
 <div id="stage"><div id="hint">Drag to turn</div></div>
 </section>
 <section>
-<a class="ar" rel="ar" href="/_blob/35a330b4eb4901e5d5f000bbd33ef27f"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><b>View on your wall</b><span>Opens Apple AR Quick Look (iPhone Safari)</span></div></a>
-<p class="small">Nothing happens? Open this page in Safari, or open <a href="/_blob/35a330b4eb4901e5d5f000bbd33ef27f">case.usdz</a> directly. The file from the chat also opens in AR from the Files app.</p>
+<a class="ar" rel="ar" href="/_blob/fe12f7758a5918fd702308a63a70533f"><img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div><b>View on your wall</b><span>Opens Apple AR Quick Look (iPhone Safari)</span></div></a>
+<p class="small">Nothing happens? Open this page in Safari, or open <a href="/_blob/fe12f7758a5918fd702308a63a70533f">case.usdz</a> directly. The file from the chat also opens in AR from the Files app.</p>
 <h2>Taking the photos</h2>
 <ol>
 <li>Point at the wall beside the old thermostat and move the phone slowly until the case snaps to the wall.</li>
@@ -57,6 +58,11 @@ td:last-child{text-align:right;font-weight:600}
 <p class="small">Scan the wall plate with Scaniverse, Polycam or 3d Scanner App, export as <b>OBJ</b> or <b>ASCII PLY</b> (point cloud), and drop it here with your AR photos. Up to 32 MB per file. Larger: use the app's "reduce" option, or attach it in the chat.</p>
 <input id="pick" type="file" multiple accept="image/*,.obj,.ply,.xyz,.pts,.csv,.txt"><label id="drop" for="pick">Choose or drop files</label>
 <ul id="sent"></ul>
+<h2>Review a scan</h2>
+<p class="small">Open a scan from this device, or pick one you uploaded. Drag to orbit, scroll or pinch to zoom, then tap two points to measure between them.</p>
+<div class="row"><input id="local" type="file" accept=".ply,.obj,.xyz,.pts,.csv,.txt"><select id="mine"><option value="">Uploaded scans…</option></select></div>
+<div id="cloud"><div id="cinfo">No scan loaded</div></div>
+<p id="meas" class="small"></p>
 <h2>Size</h2>
 <table id="dims"></table>
 <p class="small">Estimates come from photos with an AAA battery for scale. They will be confirmed with a ruler and a printed test piece.</p>
@@ -68,7 +74,7 @@ td:last-child{text-align:right;font-weight:600}
 const dims=[["Width × height","120 × 92 mm","matches the old body"],["Depth","22 mm","old body is 35 mm"],["Pin spacing","5.5 mm","estimate ±0.3, needs ruler"],["Hook spacing","84 × 64 mm","rough estimate"],["Screen","none","control from Home Assistant"]];
 document.getElementById('dims').innerHTML=dims.map(([a,b,c])=>`<tr><td>${a}<span class="est">${c}</span></td><td>${b}</td></tr>`).join('');
 const drop=document.getElementById('drop'),pick=document.getElementById('pick'),sent=document.getElementById('sent');
-let store=null;(window.claude?.use?.("assets")??Promise.resolve(null)).then(a=>{store=a;if(!a)drop.textContent="Uploads need edit access to this page. Attach the files in the chat instead."});
+let store=null;(window.claude?.use?.("assets")??Promise.resolve(null)).then(a=>{store=a;listScans();if(!a)drop.textContent="Uploads need edit access to this page. Attach the files in the chat instead."});
 const textType=n=>/\.csv$/i.test(n)?"text/csv":"text/plain";
 function row(msg){const li=document.createElement('li');li.textContent=msg;sent.prepend(li);return li}
 async function send(files){
@@ -77,7 +83,7 @@ async function send(files){
   const li=row(f.name+": sending…");
   const img=/^image\//.test(f.type);
   if(!img&&/\.ply$/i.test(f.name)){const head=new TextDecoder().decode(await f.slice(0,300).arrayBuffer());if(/format binary/.test(head)){li.textContent=f.name+": this PLY is binary. Export as ASCII PLY or OBJ.";continue}}
-  try{const r=await store.upload(f,img?undefined:{type:textType(f.name)});li.textContent=f.name+": sent ("+(r.sizeBytes/1e6).toFixed(1)+" MB). Tell Claude in the chat."}
+  try{const r=await store.upload(f,img?undefined:{type:textType(f.name)});listScans();li.textContent=f.name+": sent ("+(r.sizeBytes/1e6).toFixed(1)+" MB). Tell Claude in the chat."}
   catch(e){li.textContent=f.name+": "+(e?.code==="too_large"?"over 32 MB. Reduce it in the scan app or attach it in the chat.":e?.code==="unsupported_type"?(e.message||"unsupported type"):"failed ("+(e?.code||"error")+")")}
  }
 }
@@ -85,6 +91,50 @@ pick.addEventListener('change',()=>{send([...pick.files]);pick.value=''});
 for(const ev of['dragenter','dragover'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('on')});
 for(const ev of['dragleave','drop'])drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('on')});
 drop.addEventListener('drop',e=>send([...e.dataTransfer.files]));
+// ---- scan review ----
+const cloud=document.getElementById('cloud'),cinfo=document.getElementById('cinfo'),meas=document.getElementById('meas'),mine=document.getElementById('mine');
+const cr=new THREE.WebGLRenderer({antialias:true});cr.setPixelRatio(Math.min(devicePixelRatio,2));cloud.prepend(cr.domElement);
+const cs=new THREE.Scene(),cc=new THREE.PerspectiveCamera(45,4/3,0.1,10000),cg=new THREE.Group();cs.add(cg);
+const cro=new ResizeObserver(()=>{const w=cloud.clientWidth,h=cloud.clientHeight;cr.setSize(w,h,false);cc.aspect=w/h;cc.updateProjectionMatrix()});cro.observe(cloud);
+let pts=null,dist=300,ax=0.3,ay=0,picks=[],down=null;
+function parseScan(text){
+ const p=[],c=[];
+ if(/^ply/.test(text)){
+  const end=text.indexOf('end_header');const head=text.slice(0,end);const nv=+(head.match(/element vertex (\d+)/)||[])[1]||0;
+  const props=[...head.matchAll(/property (?!list)\S+ (\S+)/g)].map(m=>m[1]);const ix=props.indexOf('x'),ir=props.indexOf('red');
+  const lines=text.slice(end).split('\n');
+  for(let i=1;i<=nv&&i<lines.length;i++){const f=lines[i].trim().split(/\s+/).map(Number);p.push(f[ix],f[ix+1],f[ix+2]);if(ir>=0)c.push(f[ir]/255,f[ir+1]/255,f[ir+2]/255)}
+ }else for(const l of text.split('\n')){
+  const f=l.trim().split(/[\s,]+/);
+  if(f[0]==='v'){p.push(+f[1],+f[2],+f[3]);if(f.length>=7)c.push(+f[4],+f[5],+f[6])}
+  else if(/^-?[\d.]/.test(f[0])&&f.length>=3)p.push(+f[0],+f[1],+f[2]);
+ }
+ return {p,c:c.length===p.length?c:null};
+}
+function showScan(text,name){
+ if(/format binary/.test(text.slice(0,300))){cinfo.textContent=name+': binary PLY. Export ASCII, or attach it in the chat.';return}
+ const {p,c}=parseScan(text);if(p.length<9){cinfo.textContent=name+': no points found';return}
+ let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],p[i+k]);mx[k]=Math.max(mx[k],p[i+k])}
+ const span=Math.max(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]);const s=span<20?1000:1; // metres -> mm
+ for(let i=0;i<p.length;i+=3)for(let k=0;k<3;k++)p[i+k]=(p[i+k]-(mn[k]+mx[k])/2)*s;
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));if(c)g.setAttribute('color',new THREE.Float32BufferAttribute(c,3));
+ cg.clear();pts=new THREE.Points(g,new THREE.PointsMaterial({size:1.2,vertexColors:!!c,color:c?0xffffff:0xb8f5d0}));cg.add(pts);
+ dist=span*s*1.4;picks=[];meas.textContent='';
+ cinfo.textContent=name+': '+(p.length/3).toLocaleString()+' points, '+(span*s).toFixed(0)+' mm across'+(s===1000?' (metres converted)':'');
+}
+document.getElementById('local').addEventListener('change',async e=>{const f=e.target.files[0];if(f)showScan(await f.text(),f.name)});
+mine.addEventListener('change',async()=>{if(!mine.value)return;cinfo.textContent='Loading…';const t=await(await fetch(mine.value)).text();showScan(t,mine.options[mine.selectedIndex].text)});
+async function listScans(){if(!store)return;try{const {assets}=await store.list();mine.length=1;for(const a of assets)if(/^text\//.test(a.contentType)){const o=document.createElement('option');o.value=a.url;o.textContent=new Date(a.createdAt).toLocaleString()+' · '+(a.sizeBytes/1e6).toFixed(1)+' MB';mine.append(o)}}catch{}}
+const ray=new THREE.Raycaster(),mark=new THREE.Group();cs.add(mark);
+cloud.addEventListener("pointerdown",e=>{down=[e.clientX,e.clientY,e.clientX,e.clientY];try{cloud.setPointerCapture(e.pointerId)}catch{}});
+cloud.addEventListener('pointermove',e=>{if(!down)return;ay+=(e.clientX-down[2])*0.01;ax+=(e.clientY-down[3])*0.01;down[2]=e.clientX;down[3]=e.clientY});
+cloud.addEventListener('pointerup',e=>{const moved=down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])>5;down=null;if(moved||!pts)return;
+ const r=cloud.getBoundingClientRect();ray.params.Points.threshold=dist/60;ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},cc);
+ const hit=ray.intersectObject(pts).sort((a,b)=>a.distanceToRay-b.distanceToRay)[0];if(!hit)return;const q=hit.point.clone();cg.worldToLocal(q);picks.push(q);if(picks.length>2)picks=[q];
+ mark.clear();for(const k of picks){const m=new THREE.Mesh(new THREE.SphereGeometry(dist/150),new THREE.MeshBasicMaterial({color:0xff3b30}));m.position.copy(k);mark.add(m)}
+ meas.textContent=picks.length===2?'Distance: '+picks[0].distanceTo(picks[1]).toFixed(1)+' mm':'Tap a second point';});
+cloud.addEventListener('wheel',e=>{e.preventDefault();dist*=Math.exp(e.deltaY*0.001)},{passive:false});
+(function cl(){cg.rotation.set(ax,ay,0);mark.rotation.copy(cg.rotation);cc.position.set(0,0,dist);cc.lookAt(0,0,0);cr.render(cs,cc);requestAnimationFrame(cl)})();
 const stage=document.getElementById('stage');
 const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));stage.prepend(r.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,4/3,1,2000);cam.position.set(0,-30,330);
