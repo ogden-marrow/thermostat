@@ -93,7 +93,7 @@ fn run() -> Result<(), String> {
     };
     let text = fs::read_to_string(&args[1]).map_err(|e| format!("{}: {e}", args[1]))?;
     let verts = parse_stl(&text);
-    if verts.is_empty() || verts.len() % 3 != 0 {
+    if verts.is_empty() || !verts.len().is_multiple_of(3) {
         return Err("no triangles found (ASCII STL expected)".into());
     }
     let file = fs::File::create(&args[2]).map_err(|e| format!("{}: {e}", args[2]))?;
