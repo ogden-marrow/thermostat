@@ -7458,6 +7458,10 @@
 		(pin "2"
 			(uuid "826a535a-97a3-4d46-b902-ff56b4b1cc05")
 		)
+		(property "LCSC" "C25900"
+			(at 481.33 171.45 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -7821,6 +7825,10 @@
 		)
 		(pin "2"
 			(uuid "d267bed0-ddab-40c4-ab44-ea75d67ede73")
+		)
+		(property "LCSC" "C82219"
+			(at 138.43 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -8501,6 +8509,10 @@
 		(pin "2"
 			(uuid "8805cc7d-9615-4550-aa3d-7f02734dfd03")
 		)
+		(property "LCSC" "C1525"
+			(at 62.23 135.89 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -8883,6 +8895,10 @@
 		(pin "2"
 			(uuid "01efe2d4-b9f2-47b6-af44-8a786dad772d")
 		)
+		(property "LCSC" "C52923"
+			(at 100.33 135.89 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -9037,6 +9053,10 @@
 		(pin "2"
 			(uuid "8006a99d-76db-4d0e-8d33-2e06bb43dec6")
 		)
+		(property "LCSC" "C25091"
+			(at 138.43 207.01 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -9114,6 +9134,10 @@
 		)
 		(pin "2"
 			(uuid "9f2a4a30-424a-4a5a-a29c-44bdca02f26b")
+		)
+		(property "LCSC" "C45783"
+			(at 252.73 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -9344,6 +9368,10 @@
 		)
 		(pin "2"
 			(uuid "101198e1-30b6-48ab-b6ea-ae5f877566fe")
+		)
+		(property "LCSC" "C965804"
+			(at 218.44 132.08 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -9670,6 +9698,10 @@
 		(pin "2"
 			(uuid "5f03db6f-6fa1-45eb-a618-c09c487c436a")
 		)
+		(property "LCSC" "C25900"
+			(at 443.23 171.45 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -9747,6 +9779,10 @@
 		)
 		(pin "2"
 			(uuid "79352941-f703-4106-a8e3-33044c761946")
+		)
+		(property "LCSC" "C25764"
+			(at 62.23 64.77 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -9914,6 +9950,10 @@
 		)
 		(pin "2"
 			(uuid "ecdea535-732f-4b2e-bcb0-fdc6c57df1ab")
+		)
+		(property "LCSC" "C25744"
+			(at 367.03 171.45 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -10234,6 +10274,10 @@
 		(pin "2"
 			(uuid "73b91e65-f3e4-4681-9ae4-0126c41b1393")
 		)
+		(property "LCSC" "C25091"
+			(at 100.33 207.01 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -10387,6 +10431,10 @@
 		)
 		(pin "2"
 			(uuid "aeed4a07-8410-4172-9136-0f66a1e15942")
+		)
+		(property "LCSC" "C11702"
+			(at 62.23 207.01 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -10922,6 +10970,10 @@
 		(pin "2"
 			(uuid "f2c21ce4-58dc-4491-b10d-bb236e98c5f8")
 		)
+		(property "LCSC" "C1525"
+			(at 405.13 64.77 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -10999,6 +11051,10 @@
 		)
 		(pin "2"
 			(uuid "316f806f-a33e-4b29-a62e-1f564b4494c7")
+		)
+		(property "LCSC" "C25744"
+			(at 519.43 171.45 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -11231,6 +11287,10 @@
 		(pin "2"
 			(uuid "7aee51e9-1446-4bd2-8010-090d7a2cdd2c")
 		)
+		(property "LCSC" "C1530"
+			(at 176.53 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -11308,6 +11368,10 @@
 		)
 		(pin "2"
 			(uuid "51cdf278-5176-4d23-923c-615bd76cb3ca")
+		)
+		(property "LCSC" "C11463"
+			(at 519.43 64.77 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -11962,6 +12026,10 @@
 		(pin "2"
 			(uuid "7c7dff48-8905-4633-ba97-6c08162e86ff")
 		)
+		(property "LCSC" "C25905"
+			(at 367.03 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -12522,6 +12590,10 @@
 		(pin "2"
 			(uuid "f7a222d2-c75e-41e7-895f-589c6463c7ec")
 		)
+		(property "LCSC" "C25744"
+			(at 405.13 171.45 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -12948,6 +13020,10 @@
 		(pin "2"
 			(uuid "49cb5f09-cca1-4707-ae2e-3feb65dc488f")
 		)
+		(property "LCSC" "C25091"
+			(at 176.53 207.01 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -13354,6 +13430,10 @@
 		(pin "2"
 			(uuid "742502db-deff-4e78-bcd8-ca176ba4ae5c")
 		)
+		(property "LCSC" "C25905"
+			(at 405.13 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -13736,6 +13816,10 @@
 		(pin "2"
 			(uuid "c868846a-519f-466d-8e07-cf1ffbfe603b")
 		)
+		(property "LCSC" "C19702"
+			(at 519.43 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -13813,6 +13897,10 @@
 		)
 		(pin "2"
 			(uuid "19dd2187-2cdf-40e4-9b52-2e652cf03f6d")
+		)
+		(property "LCSC" "C170101"
+			(at 328.93 64.77 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -13981,6 +14069,10 @@
 		(pin "2"
 			(uuid "f2a48f3d-d1a4-44ff-b75a-827842eec466")
 		)
+		(property "LCSC" "C170101"
+			(at 367.03 64.77 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -14058,6 +14150,10 @@
 		)
 		(pin "2"
 			(uuid "ba2d09c5-b898-46f8-94f0-701607be764b")
+		)
+		(property "LCSC" "C45783"
+			(at 214.63 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -14694,6 +14790,10 @@
 		(pin "2"
 			(uuid "c9f0e20e-14a6-42f1-b671-b2e18d984645")
 		)
+		(property "LCSC" "C1525"
+			(at 367.03 135.89 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -15042,6 +15142,10 @@
 		)
 		(pin "2"
 			(uuid "e02add4d-fe26-46b8-b7f0-8501bde46d25")
+		)
+		(property "LCSC" "C25889"
+			(at 100.33 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(instances
 			(project ""
@@ -16668,6 +16772,10 @@
 		(pin "2"
 			(uuid "83e8e7d1-c294-4a0f-a98e-250e563171c4")
 		)
+		(property "LCSC" "C25744"
+			(at 62.23 100.33 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
 		(instances
 			(project ""
 				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
@@ -16890,7 +16998,7 @@
 			(at 30.48 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "Rh"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 30.48 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -16899,6 +17007,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 30.48 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 30.48 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17057,7 +17169,7 @@
 			(at 55.88 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "Rc"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 55.88 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17066,6 +17178,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 55.88 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 55.88 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17224,7 +17340,7 @@
 			(at 81.28 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "Y1"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 81.28 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17233,6 +17349,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 81.28 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 81.28 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17391,7 +17511,7 @@
 			(at 106.68 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "G"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 106.68 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17400,6 +17520,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 106.68 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 106.68 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17558,7 +17682,7 @@
 			(at 132.08 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "W1"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 132.08 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17567,6 +17691,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 132.08 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 132.08 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17725,7 +17853,7 @@
 			(at 157.48 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "O"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 157.48 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17734,6 +17862,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 157.48 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 157.48 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -17892,7 +18024,7 @@
 			(at 182.88 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "B"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 182.88 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -17901,6 +18033,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 182.88 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 182.88 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -18059,7 +18195,7 @@
 			(at 208.28 224.79 0)
 			(effects (font (size 1.27 1.27)))
 		)
-		(property "Value" "C"
+		(property "Value" "X6511WV-01H-C60D30"
 			(at 208.28 232.41 0)
 			(effects (font (size 1.27 1.27)))
 		)
@@ -18068,6 +18204,10 @@
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
 		(property "Datasheet" "~"
+			(at 208.28 228.6 0)
+			(effects (font (size 1.27 1.27)) (hide yes))
+		)
+		(property "LCSC" "C5242194"
 			(at 208.28 228.6 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -18689,6 +18829,1094 @@
 	
 
 	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+
 	
 	
 	

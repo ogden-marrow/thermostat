@@ -21,7 +21,7 @@ which JLC charges about $3 setup each per order.
 | USB OR-ing | 1N5819WS | C191023 | 1 | 0.01 | **Basic** | USB 5 V and 24 VAC rails can't fight |
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
 | LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
-| Passives | R/C 0402/0603 | basic library | ~25 | ~0.01 | Basic | |
+| Passives | R/C 0402–1206 | see `hardware/` BOM export | ~30 | ~0.01 | Mostly basic | Every schematic part now carries an LCSC number. Not basic: 31.6k C11463, 3.01k C25889, 47n C82219, 2.2 µF 100 V C170101, green LED C965804 |
 | Plate pins | X6511WV-01H-C60D30 single pin, 0.64 mm sq., 6.0 mm mating, gold | C5242194 | 8 | 0.03 | Ext (THT) | One part placed 8× at 5.08 mm (W2 empty): no 5.08 straight header is stocked. Grip in the plate sockets to be confirmed (#65) |
 
 Parts ≈ $9.60/board. Order totals and fees live in [cost.md](cost.md) only.
