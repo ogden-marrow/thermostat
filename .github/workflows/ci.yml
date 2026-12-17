@@ -18,5 +18,7 @@ jobs:
       - run: cargo test --workspace
       - name: thermo-core builds no_std for the ESP32-C6
         run: cargo build -p thermo-core --target riscv32imac-unknown-none-elf
+      - name: thermo-matter builds no_std for the ESP32-C6
+        run: cargo build -p thermo-matter --target riscv32imac-unknown-none-elf
       - name: Simulation summary
         run: cargo run --release -p thermo-sim >> "$GITHUB_STEP_SUMMARY"
