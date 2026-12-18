@@ -18,6 +18,9 @@ PIN_PITCH, PIN_ROW_X, PIN_ROW_Y = 5.08, -5.0, -16.5
 # P1..P8 = Rh Rc Y1 G W1 | (W2 slot empty) | O B C  -> positions 0..4, 6, 7, 8
 PIN_SLOT = {"P1": 0, "P2": 1, "P3": 2, "P4": 3, "P5": 4, "P6": 6, "P7": 7, "P8": 8}
 HOLES = [(-30, -33), (30, -33), (-30, 28), (14, 28)]
+# three global fiducials (JLC: needed for "tooling holes added by customer", no rails/panel fee); asymmetric so the
+# board cannot be loaded rotated
+FIDUCIALS = [(-44.0, -32.0), (44.0, -32.0), (-44.0, 32.0)]
 BOARD_W, BOARD_H = 100.0, 74.0   # <= 100 x 100 mm: JLC prototype price tier
 CORNER_R = 3.0                   # rounded outer corners
 
@@ -40,10 +43,11 @@ PLACE = {
     "C2": (16.0, -1.0, 90), "U2": (22.0, -1.0, 0), "D5": (29.0, -1.0, 90), "L1": (36.5, -1.0, 0),
     "D1": (18.0, -10.0, 0), "D2": (27.5, -10.0, 180), "C1": (37.0, -10.0, 0),
     "R16": (22.0, -19.0, 0),
-    # module on the axis, antenna at the top edge; its support parts in one column to its left (x = -15)
-    "U1": (-5.0, 26.0, 0),
-    "C8": (-15.0, 28.5, 0), "C9": (-15.0, 26.5, 0), "R7": (-15.0, 24.5, 0), "C10": (-15.0, 22.5, 0),
-    "R8": (-15.0, 20.5, 0), "R15": (-15.0, 18.5, 0),
+    # WROOM module on the axis, antenna flush with the top edge (25.5 mm tall: centre 37 - 12.75);
+    # its support parts in one column to its left (x = -18, clear of the 18 mm module body)
+    "U1": (-5.0, 24.25, 0),
+    "C8": (-18.0, 28.5, 0), "C9": (-18.0, 26.5, 0), "R7": (-18.0, 24.5, 0), "C10": (-18.0, 22.5, 0),
+    "R8": (-18.0, 20.5, 0), "R15": (-18.0, 18.5, 0),
     # USB header on the right edge, level with the module; OR-ing diode beside it
     "J2": (46.5, 29.0, 0), "D3": (42.0, 24.0, 90),
     # axis: status LED under the light pipe (below the pin row, so the module's control lines run straight down), RESET
@@ -232,6 +236,16 @@ def main(netlist, out):
         h.SetExcludedFromBOM(True)
         h.SetExcludedFromPosFiles(True)
         board.Add(h)
+
+    for i, (x, y) in enumerate(FIDUCIALS, 1):
+        f = pcbnew.FootprintLoad(f"{FPDIR}/Fiducial.pretty", "Fiducial_1mm_Mask2mm")
+        f.SetReference(f"FID{i}")
+        f.Reference().SetVisible(False)
+        f.SetPosition(P(x, y))
+        f.SetBoardOnly(True)
+        f.SetExcludedFromBOM(True)
+        f.SetExcludedFromPosFiles(True)
+        board.Add(f)
 
     # clean field behind the back wordmark: no B.Cu tracks or vias (pour only)
     kw = pcbnew.ZONE(board)
