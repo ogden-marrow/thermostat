@@ -162,7 +162,7 @@ def route_once(path, first):
     pre_cells = preroute_usb(board, maps, netid)
     via_at = {(int(round((pcbnew.ToMM(v.GetPosition())[1] - Y0) / G)), int(round((pcbnew.ToMM(v.GetPosition())[0] - X0) / G)))
               for v in pre_vias}
-    order = sorted(pads_by_net, key=lambda n: (-first.get(n, 0), n == "GND", n in POWER_NETS, len(pads_by_net[n])))
+    order = sorted(pads_by_net, key=lambda n: (-first.get(n, 0), n == "GND", n in POWER_NETS, len(pads_by_net[n]), n))
     failed = []
     nets_by_name = board.GetNetsByName()
     for name in order:

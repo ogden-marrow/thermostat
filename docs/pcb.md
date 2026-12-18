@@ -1,5 +1,9 @@
 # PCB layout (v1)
 
+| Top | Bottom |
+|---|---|
+| ![](img/pcb_top.png) | ![](img/pcb_bottom.png) |
+
 `hardware/thermostat.kicad_pcb`: 104 × 74 mm, 2 layers, 1.6 mm, all SMD on top except the plate pins P1–P8 and C1.
 DRC (all severities, with schematic parity) reports 0 violations; CI runs it on every push.
 
@@ -33,6 +37,13 @@ kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations hardw
 
 `route.py` is a small two-layer A* router (0.05 mm grid) that keeps the clearances above by construction; the USB-C
 data pins have a hand fan-out in `USB_FANOUT`. Placement lives in `PLACE` in `place.py`.
+
+## Fab outputs (JLCPCB)
+
+`hardware/tools/fab.sh` writes `hardware/fab/`: `gerbers/` (Gerbers + Excellon drill), `thermostat-gerbers.zip` (upload this),
+`bom.csv` (Comment, Designator, Footprint, LCSC Part #) and `cpl.csv` (Designator, Mid X, Mid Y, Layer, Rotation; origin =
+board bottom-left). CI regenerates them and uploads them as the `fab` artifact. **Check part rotations in JLC's placement preview
+before paying**: JLC's footprint zero orientation differs from KiCad's for some packages (SOP-4, SOIC-4, PowerPAD, USB-C).
 
 ## Known issue
 

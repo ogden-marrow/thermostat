@@ -107,6 +107,7 @@ def main(netlist, out):
     ds.m_CopperEdgeClearance = pcbnew.FromMM(0.3)
     ds.m_HoleClearance = pcbnew.FromMM(0.25)
     ds.m_HoleToHoleMin = pcbnew.FromMM(0.25)
+    ds.SetAuxOrigin(P(-BOARD_W / 2, -BOARD_H / 2))  # drill/place origin = board bottom-left, so CPL coords are positive
 
     nets = {}
     for name in sorted(set(padnet.values())):
@@ -215,7 +216,7 @@ def main(netlist, out):
         nc.SetViaDiameter(pcbnew.FromMM(0.6))
         nc.SetViaDrill(pcbnew.FromMM(0.3))
         ns.SetNetclass(cname, nc)
-        for m in members:
+        for m in sorted(members):
             ns.SetNetclassPatternAssignment(m, cname)
 
     pcbnew.SaveBoard(out, board)

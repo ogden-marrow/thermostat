@@ -69,3 +69,11 @@ jobs:
         run: |
           kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations -o /tmp/drc.rpt hardware/thermostat.kicad_pcb \
             || { cat /tmp/drc.rpt; exit 1; }
+      - name: Fab outputs (Gerbers, drill, JLC BOM + CPL)
+        run: |
+          apt-get update -qq && apt-get install -y -qq zip python3 >/dev/null
+          hardware/tools/fab.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fab
+          path: hardware/fab/

@@ -4,7 +4,7 @@ Models: [`enclosure/plate.scad`](../enclosure/plate.scad) (from [mechanical.md](
 [`enclosure/case.scad`](../enclosure/case.scad). Frame: z = 0 is the wall; the case back sits on the plate face (z = 10).
 
 ```bash
-openscad -D 'part="fit"' -o /tmp/fit.stl enclosure/case.scad       # plate + case base + 104x74 PCB
+openscad -D 'part="fit"' -o /tmp/fit.stl enclosure/case.scad       # plate + case base + real PCB
 openscad -D 'part="fit_jig"' -o /tmp/fit_jig.stl enclosure/case.scad  # plate + jig
 ```
 
@@ -13,8 +13,27 @@ openscad -D 'part="fit_jig"' -o /tmp/fit_jig.stl enclosure/case.scad  # plate + 
 | ![](img/fit_iso.png) | ![](img/fit_jig_iso.png) |
 | ![](img/fit_top.png) | ![](img/fit_jig_top.png) |
 
-**Board:** `hardware/thermostat.kicad_pcb` on main has 0 footprints and no outline, so there is no STEP to export. The check uses a
-104 × 74 × 1.6 mm slab. **Re-run when the layout lands** (tracked in a follow-up issue).
+**Board (re-run 2026-12-18, #71):** the model now uses the real layout. `hardware/tools/scad_board.py` writes `enclosure/pcb.scad`
+(board outline with the sensor-tongue slot, the 4 screw holes, and a box per part at its body height); `case.scad` asserts the
+layout's holes equal `pcb_holes` and takes the LED, button and sensor positions from it. Clash checks (each must render empty):
+
+```bash
+python3 hardware/tools/scad_board.py hardware/thermostat.kicad_pcb enclosure/pcb.scad
+for p in clash_lid clash_base clash_plate; do openscad -D "part=\"$p\"" -o /tmp/$p.stl enclosure/case.scad; done
+```
+
+| Check | Result |
+|---|---|
+| Layout holes vs case bosses | identical: (−30,−33), (30,−33), (−30,28), (14,28) |
+| Board ∩ plate | empty |
+| Board ∩ base | contact only: boss tops touch the board underside at z = 15 (zero volume) |
+| Board ∩ lid | **C1 clashes by 0.1 mm** (8 × 11.5 mm can reaches z = 28.1, lid ceiling 28.0). Everything else has ≥ 6.9 mm (L1, 4.5 mm, is next tallest) |
+| LED D6 / light pipe | both at (0, 30): `case.scad` now places the pipe from the layout |
+| SW2 / pinhole | both at (0, −30) |
+| AHT20 / vents | sensor at (43, −31); the bottom vents in base and lid moved from x = 30 to the sensor's x (they missed it) |
+| Hook receivers | TL and TR receivers sit under the board's corners in plan; hooks top out 7.2 mm below the board, so no clash |
+
+C1 fix options: a lower can (8 × 10 or 10 × 10 mm), a 1 mm bump in the lid over C1, or bend C1 over at assembly. Follow-up.
 
 **Assumptions not in the scan** (the jig is what verifies them): terminal block is 10 mm deep in y, sockets are 1.6 mm × 6 mm deep,
 BL/BR hook height = 16.5 mm, the plug housing standing the PCB off the block is 2 mm.
@@ -48,7 +67,7 @@ BL/BR hook height = 16.5 mm, the plug housing standing the PCB off the block is 
 | Pin x vs scan block centre | 5-pos pins centre −15.16 vs −15.7 (Δ0.54); 3-pos pins centre 10.24 vs 10.4 (Δ0.16): within the 0.8 pocket clearance |
 | Pin y vs block | −16.5 is inside block y −18.7…−8.7 (centre −13.7 / −14.5), 2.2 mm from the near edge |
 | Base inner height vs PCB | boss tops at 15.0 = base rim; PCB sits on the rim line |
-| LED (0, 30) / pinhole (0, −30) in lid | not checked: need the layout |
+| LED (0, 30) / pinhole (0, −30) in lid | aligned with D6 and SW2 (see board re-run above) |
 
 ## Jig (`part = "jig"`, `enclosure/out/jig.stl`)
 
