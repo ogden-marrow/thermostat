@@ -14045,7 +14045,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2749"
+		(property "LCSC" "C42371894"
 			(at 214.63 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -15248,10 +15248,6 @@
 		(uuid "33ab5ce7-a015-47e4-b2a7-c551b19b4ebd")
 	)
 	(no_connect
-		(at 443.23 107.95)
-		(uuid "1af75d7b-1736-4baf-aee4-8ec95695b52b")
-	)
-	(no_connect
 		(at 443.23 110.49)
 		(uuid "1783bb9b-84cf-4f37-bf18-35bc58575a1c")
 	)
@@ -15704,7 +15700,7 @@
 		(uuid "9a32aec4-4fc3-47a9-a74e-71e023dedc05")
 	)
 	(global_label "NTC_ADC"
-		(at 443.23 110.49 180)
+		(at 443.23 107.95 180)
 		(effects
 			(font
 				(size 1.27 1.27)
