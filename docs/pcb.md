@@ -12,9 +12,11 @@ the wordmark, over a field kept free of tracks and vias. One typeface (KiCad's s
 
 Frame below is the case frame (mm, x right, y up, looking at the wall, origin = plate centre), same as `enclosure/case.scad`.
 
-**Composition:** one vertical axis at x = −5, the centre of the plate-pin row. The module, status LED, middle switch column and RESET
-sit on it; the switch columns stand at −15, −5 and +5 on a 10 mm grid, each a resistor / PhotoMOS / TVS stack over its pins. The 24 VAC
-input and the buck form one block in rows (bottom right); the NTC sits alone on a tongue at the bottom-left edge.
+**Composition:** one vertical axis at x = −5, the centre of the plate-pin row, carries the module, the middle switch column, the status
+LED and RESET. The switch columns stand at −15, −5 and +5 on a 10 mm grid, each a resistor / PhotoMOS / TVS stack over its pins. The power
+block sits right of them **in the same rows**: buck small parts on a 2 mm pitch in the resistor row, the buck in the PhotoMOS row, the
+24 VAC input (TVS, bridge, bulk cap) in the TVS row, and R16 just under the pin row. The NTC tongue is on the left edge, level with the
+module, so its trace is one straight run; the USB header sits on the right edge, level with the module.
 
 | Constraint | Where |
 |---|---|
@@ -22,10 +24,10 @@ input and the buck form one block in rows (bottom right); the NTC sits alone on 
 | Plate pins P1–P8 | y = −16.5, 5.08 mm pitch centred on x = −5.0: Rh Rc Y1 G W1 · (W2 empty) · O B C ([mechanical.md](mechanical.md), `plate.scad`) |
 | 24 VAC creepage | Rh, Rc, Y1, G, W1, C, the filtered C/Rc, and O/B (they may be live on heat-pump wiring) are net class `VAC`: custom rule `hardware/thermostat.kicad_dru` keeps them ≥ 2 mm from every low-voltage net and the GND pour; VAC-to-VAC ≥ 0.6 mm (IPC-2221 B2, 34 V peak) |
 | ESP32-C6 antenna | Module at (−5, 26), antenna at the top edge; the footprint's keep-out (no tracks, vias or pour) covers the antenna area |
-| NTC RT1 | (−40.8, −33), on a 9 × 8 mm tongue at the bottom edge, freed by 1.2 mm slots on three sides with a 3 mm bridge; no pour or vias on it. Above the case's intake vents, ~71 mm from the buck (U2) and ~69 mm from the module |
-| Status LED D6 | (−5, 12), under the lid light pipe |
+| NTC RT1 | (−46.3, 18), on a 9 × 10 mm tongue at the left edge, freed by 1.2 mm slots above, below and on its right, joined by a 3 mm bridge toward the module; no pour or vias on it. ~65 mm from the buck (U2) and ~41 mm from the module |
+| Status LED D6 | (−5, −24), under the lid light pipe; below the pin row so the module's control lines run straight down the axis |
 | RESET SW1 | (−5, −30), under the lid pinhole (the BOOT button is gone, #106) |
-| USB header J2 | Top edge, right of the module: 1 × 4, 2.54 mm (VBUS, D−, D+, GND); bench flashing only |
+| USB header J2 | Right edge at (46.5, 25), level with the module: 1 × 4, 2.54 mm (VBUS, D−, D+, GND); bench flashing only |
 
 |
 

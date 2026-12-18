@@ -28,25 +28,28 @@ PLACE = {
     # switch columns on the pin-row axis (x = -15, -5, +5): resistor / PhotoMOS / TVS, outputs toward the pins
     "R13": (-15.0, 5.0, 90), "R14": (-5.0, 5.0, 90), "R12": (5.0, 5.0, 90),
     "K2": (-15.0, -1.0, -90), "K3": (-5.0, -1.0, -90), "K1": (5.0, -1.0, -90),
-    "D8": (-15.0, -9.0, 0), "D9": (-5.0, -9.0, 0), "D7": (5.0, -9.0, 0),
-    # 24 VAC input row (y = -21) and the fusible resistor (y = -27.5); TH parts are owner-soldered
-    "D1": (22.0, -21.0, 0), "D2": (32.0, -21.0, 180), "C1": (40.75, -21.0, 0),
-    "R16": (22.0, -27.5, 0),
-    # buck row (y = -11) with its small parts on one line above (y = -5.5)
-    "C2": (21.0, -11.0, 90), "U2": (27.0, -11.0, 0), "D5": (34.5, -11.0, 90), "L1": (41.5, -11.0, 0),
-    "R1": (21.5, -5.5, 90), "R3": (23.5, -5.5, 90), "R2": (25.5, -5.5, 90), "C3": (27.5, -5.5, 90),
-    "R4": (29.5, -5.5, 90), "C4": (31.5, -5.5, 90), "C5": (33.5, -5.5, 90),
-    "C6": (40.0, -4.5, 0), "C7": (44.0, -4.5, 0),
+    "D8": (-15.0, -10.0, 0), "D9": (-5.0, -10.0, 0), "D7": (5.0, -10.0, 0),
+    # power block in line with the switch rows, right of them (x = 16 ... 47):
+    #   y = +5   buck small parts on a 2 mm pitch, output caps
+    #   y = -1   buck: C2, U2, D5, L1          (the PhotoMOS row)
+    #   y = -10  24 VAC input: D1, D2, C1      (the TVS row)
+    #   y = -19  R16, just under the plate-pin row it is fed from
+    "R1": (16.0, 5.0, 90), "R3": (18.0, 5.0, 90), "R2": (20.0, 5.0, 90), "C3": (22.0, 5.0, 90),
+    "R4": (24.0, 5.0, 90), "C4": (26.0, 5.0, 90), "C5": (28.0, 5.0, 90),
+    "C6": (36.0, 5.0, 90), "C7": (39.0, 5.0, 90),
+    "C2": (16.0, -1.0, 90), "U2": (22.0, -1.0, 0), "D5": (29.0, -1.0, 90), "L1": (36.5, -1.0, 0),
+    "D1": (18.0, -10.0, 0), "D2": (27.5, -10.0, 180), "C1": (37.0, -10.0, 0),
+    "R16": (22.0, -19.0, 0),
     # module on the axis, antenna at the top edge; its support parts in one column to its left (x = -15)
     "U1": (-5.0, 26.0, 0),
     "C8": (-15.0, 28.5, 0), "C9": (-15.0, 26.5, 0), "R7": (-15.0, 24.5, 0), "C10": (-15.0, 22.5, 0),
     "R8": (-15.0, 20.5, 0), "R15": (-15.0, 18.5, 0),
-    # USB header along the top edge (right of the module), OR-ing diode under it
-    "J2": (21.0, 33.0, 90), "D3": (25.0, 28.0, 0),
-    # axis: status LED under the light pipe, RESET under the pinhole
-    "D6": (-5.0, 12.0, 0), "R9": (-1.5, 12.0, 0), "SW1": (-5.0, -30.0, 0),
-    # NTC on the bottom-left tongue (by the case's intake vents), divider + filter above its bridge
-    "RT1": (-40.77, -33.0, 0), "R10": (-37.5, -24.0, 90), "C11": (-35.5, -24.0, 90),
+    # USB header on the right edge, level with the module; OR-ing diode beside it
+    "J2": (46.5, 29.0, 0), "D3": (42.0, 24.0, 90),
+    # axis: status LED under the light pipe (below the pin row, so the module's control lines run straight down), RESET
+    "D6": (-5.0, -24.0, 0), "R9": (-1.5, -24.0, 0), "SW1": (-5.0, -30.0, 0),
+    # NTC on the left-edge tongue, level with the module so its run is a straight line; divider + filter by the bridge
+    "RT1": (-46.27, 18.0, 0), "R10": (-36.0, 22.0, 90), "C11": (-34.0, 22.0, 90),
 }
 SMD_SILK_OFF = True   # JLC places the SMD parts: no outlines needed. TH parts (owner-soldered) keep theirs
 
@@ -54,9 +57,9 @@ SMD_SILK_OFF = True   # JLC places the SMD parts: no outlines needed. TH parts (
 VAC_NETS = {"RH", "RC", "Y1", "W1", "G_FAN", "VAC_C", "VAC_RC_F", "unconnected-(P6-Pin_1-Pad1)", "unconnected-(P7-Pin_1-Pad1)"}
 POWER_NETS = {"GND", "+3V3", "VIN_BUCK", "BUCK_SW"}
 
-# NTC tongue (bottom-left): x in [TX0, TX1], y from the bottom edge up to TY; slots of width SLOT on its left, top and
-# right; the bridge to the board is the top-right part of the tongue (x in [BRIDGE, TX1]).
-TX0, TX1, TY, SLOT, BRIDGE = -44.0, -35.0, -29.0, 1.2, -38.0
+# NTC tongue (left edge): x from the edge to TX, y in [TY0, TY1]; slots of width SLOT above, below and on its right.
+# The right-hand slot stops BRIDGE mm short of the top, leaving a 3 mm bridge toward the module.
+TX, TY0, TY1, SLOT, BRIDGE = -41.0, 13.0, 23.0, 1.2, 3.0
 
 
 def _fillet(pts, radius, corners):
@@ -84,12 +87,11 @@ def _fillet(pts, radius, corners):
 
 
 # outline: bottom, right and top edges (rounded corners), down the left edge, around the tongue, back to the edge
-OUTLINE_PTS = [(-50, -37),
-               (TX0 - SLOT, -37), (TX0 - SLOT, TY + SLOT), (BRIDGE, TY + SLOT), (BRIDGE, TY),   # left + top slot
-               (TX0, TY), (TX0, -37), (TX1, -37), (TX1, TY),                                     # tongue
-               (TX1 + SLOT, TY), (TX1 + SLOT, -37),                                               # right slot
-               (50, -37), (50, 37), (-50, 37)]
-OUTLINE, ARCS = _fillet(OUTLINE_PTS, CORNER_R, {0, 11, 12, 13})
+OUTLINE_PTS = [(-50, -37), (50, -37), (50, 37), (-50, 37),
+               (-50, TY1 + SLOT), (TX, TY1 + SLOT), (TX, TY1), (-50, TY1),      # top slot
+               (-50, TY0), (TX, TY0), (TX, TY1 - BRIDGE),                        # tongue
+               (TX + SLOT, TY1 - BRIDGE), (TX + SLOT, TY0 - SLOT), (-50, TY0 - SLOT)]  # right + bottom slot
+OUTLINE, ARCS = _fillet(OUTLINE_PTS, CORNER_R, {0, 1, 2, 3})
 def P(x, y):
     return pcbnew.VECTOR2I(pcbnew.FromMM(OX + x), pcbnew.FromMM(OY - y))
 
@@ -257,7 +259,7 @@ def main(netlist, out):
     ka.SetLayerSet(pcbnew.LSET.AllCuMask())
     o = ka.Outline()
     o.NewOutline()
-    for x, y in [(TX0 - SLOT - 0.2, -38), (TX1 + SLOT + 0.2, -38), (TX1 + SLOT + 0.2, TY + SLOT + 2.0), (TX0 - SLOT - 0.2, TY + SLOT + 2.0)]:
+    for x, y in [(-51, TY0 - SLOT - 0.2), (TX + SLOT + 2.0, TY0 - SLOT - 0.2), (TX + SLOT + 2.0, TY1 + SLOT + 0.2), (-51, TY1 + SLOT + 0.2)]:
         o.Append(P(x, y))
     board.Add(ka)
 
