@@ -1,7 +1,29 @@
 # Cost model (living doc, #64)
 
-Last updated 2026-12-17. Tags: **[live]** = read from a public page/index today; **[est]** = estimate, confirm in the JLC quoter before ordering.
+Last updated 2026-12-18. Tags: **[live]** = read from a public page/index today; **[est]** = estimate, confirm in the JLC quoter before ordering.
 Update at each milestone and post the delta on #7.
+
+## v1 board: 2 assembled boards + case (#33, 2026-12-18)
+
+**[est] — not a website quote.** JLC's assembly quote needs a login and the Gerber/BOM/CPL upload, which wasn't done from
+this session. Numbers below are from JLC's published fee schedule (inputs table) and the real board and case.
+Upload `hardware/fab/thermostat-gerbers.zip`, `hardware/fab/bom.csv` and `hardware/fab/cpl.csv` to jlcpcb.com to get the real quote.
+
+| Line | Basis | USD |
+|---|---|---|
+| Parts, 2 boards | $9.60/board (`bom.md`, live LCSC prices) | 19.20 |
+| Extended-part fees | **10** extended types in `hardware/fab/bom.csv` × $3.07 | 30.70 |
+| Setup (standard, THT pins + C1) + stencil + THT labor + joints | $25.56 + $1.50 + $3.50 + ~$0.40 | 30.96 |
+| PCB, 2-layer 104 × 74 mm, qty 5 (min) | **est**: the $2 promo stops at 100 × 100 mm, and no public price table covers larger boards | ~10 |
+| **Assembly subtotal** | | **~90.9** |
+| Case, 2 × (base 36.0 + lid 32.4 cm³ = 68.4 cm³, from the regenerated STLs) | MJF $0.275/g ≈ $18.8/unit; SLA ~$0.15/g ≈ $10.3/unit | 37.6 MJF / 20.5 SLA |
+| Fit jig (37.6 cm³, one-off) | same rates | 10.3 MJF / 5.6 SLA |
+| Shipping (DHL DDP) | est | 30 |
+| Duty 10% of assembly + case | est | 12.8 MJF / 11.1 SLA |
+| **Order total, 2 boards** | | **~$182 MJF / ~$158 SLA** (±25%) |
+
+Changes since the 12-17 model: one fewer extended part (10, not 11), PCB is just over 100 mm wide (+~$5), and the case is bigger
+(68 cm³ per unit, not 62) since the depth went to 30 mm. Making the board ≤ 100 mm wide would put it back on the $2 promo.
 
 ## Inputs
 | Item | Value | Tag | Source |

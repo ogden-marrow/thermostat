@@ -335,31 +335,15 @@
     "netclass_patterns": [
       {
         "netclass": "VAC",
-        "pattern": "RH"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "Y1"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "W1"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "unconnected-(P7-Pin_1-Pad1)"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "unconnected-(P6-Pin_1-Pad1)"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "VAC_RC_F"
-      },
-      {
-        "netclass": "VAC",
         "pattern": "G_FAN"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "RC"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "RH"
       },
       {
         "netclass": "VAC",
@@ -367,7 +351,27 @@
       },
       {
         "netclass": "VAC",
-        "pattern": "RC"
+        "pattern": "VAC_RC_F"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "W1"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "Y1"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "unconnected-(P6-Pin_1-Pad1)"
+      },
+      {
+        "netclass": "VAC",
+        "pattern": "unconnected-(P7-Pin_1-Pad1)"
+      },
+      {
+        "netclass": "Power",
+        "pattern": "+3V3"
       },
       {
         "netclass": "Power",
@@ -380,10 +384,6 @@
       {
         "netclass": "Power",
         "pattern": "VIN_BUCK"
-      },
-      {
-        "netclass": "Power",
-        "pattern": "+3V3"
       }
     ]
   },

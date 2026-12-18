@@ -3,6 +3,7 @@
 // (issues #8, #9) and must be confirmed by the fit-test jig before ordering.
 
 include <plate.scad>   // wall plate: plate_t, tb_top, plate()
+include <pcb.scad>     // real board: pcb_outline, pcb_layout_holes, pcb_parts (generated from the KiCad layout)
 
 part = "assembly"; // "base" | "lid" | "jig" | "closed" | "assembly" | "fit" | "fit_jig" (case/jig on the plate, see fit-test.md)
 
@@ -22,7 +23,7 @@ hooks = [[-47.2, 33.2], [31.6, 36.3], [-43.7, -32.7], [43.4, -33.4]];  // TL TR 
 hook_w = 13;   hook_h = 10;    // receiver pocket: scan footprint 11x8 + 1 mm each side (scan error is +-2% = +-0.9 mm at x=47)
 // plate outline etc.: see plate.scad (included at the bottom)
 // --- PCB ---
-pcb_w = 104; pcb_h = 74; pcb_t = 1.6; screw_d = 2.2;
+pcb_w = 104; pcb_h = 74; pcb_t = 1.6; screw_d = 2.2;   // outline itself: pcb_outline in pcb.scad
 // Plate frame: case back sits on the plate face (z = plate_t above the wall).
 block_h = tb_top - plate_t;   // blocks rise 13 mm above the case back
 housing_gap = 2;                                         // plug housing between block top and PCB underside (ASSUMED)
@@ -58,7 +59,7 @@ module base() {
     // PCB screw holes
     for (p = pcb_holes) translate([p[0], p[1], 0]) cylinder(d = screw_d, h = 20);
     // bottom-edge vents feed cool air across the sensor tongue
-    translate([30, -H/2, depth/4 + back]) rotate([90, 0, 0]) vents(6, 4, 10, 2);
+    translate([pcb_sensor[0], -H/2, depth/4 + back]) rotate([90, 0, 0]) vents(6, 4, 10, 2);
     // snap-fit recesses for the lid
     for (sx = [-1, 1]) translate([sx * (W/2 - wall/2), 0, depth/2 - 3]) cube([wall + 1, 14, 1.6], center = true);
   }
@@ -75,10 +76,10 @@ module lid() {
       // snap tongues
       for (sx = [-1, 1]) translate([sx * (W/2 - wall - 0.6), 0, -3]) cube([1.2, 13, 7], center = true);
     }
-    translate([30, -H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);   // sensor vents
+    translate([pcb_sensor[0], -H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);   // sensor vents, centred on the AHT20
     translate([30, H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);    // exhaust
-    translate([0, 30, 0]) cylinder(d = 3, h = 60, center = true);      // LED light pipe
-    translate([0, -30, 0]) cylinder(d = 2, h = 60, center = true);     // pinhole: commission/reset button
+    translate(pcb_led) cylinder(d = 3, h = 60, center = true);         // LED light pipe, over D6
+    translate(pcb_button) cylinder(d = 2, h = 60, center = true);      // pinhole: commission button SW2
   }
 }
 
@@ -109,15 +110,31 @@ if (part == "base") base();
 else if (part == "lid") lid();
 else if (part == "jig") jig();
 else if (part == "closed") { base(); translate([0, 0, depth / 2]) lid(); }  // as it sits on the wall, back at z=0
-else if (part == "assembly") { base(); color("seagreen") translate([0, 0, back + standoff]) cube([pcb_w, pcb_h, pcb_t], center = true);
+else if (part == "assembly") { base(); translate([0, 0, back + standoff]) pcb();
        translate([0, 0, depth + 5]) rotate([180, 0, 0]) translate([0,0,-depth/2]) lid(); }
+
+// Real board from the layout: outline (with the sensor-tongue slot), screw holes, and a box per part at its height.
+// The holes must match the case bosses.
+assert(len(pcb_layout_holes) == len(pcb_holes) && len([for (h = pcb_holes) if (len([for (g = pcb_layout_holes) if (norm(g - h) < 0.01) 1]) == 1) 1]) == len(pcb_holes),
+       "PCB layout holes differ from case pcb_holes");
+module pcb() {
+  color("seagreen") linear_extrude(pcb_t) difference() {
+    polygon(pcb_outline);
+    for (p = pcb_layout_holes) translate(p) circle(d = screw_d);
+  }
+  color("dimgray") for (c = pcb_parts) translate([c[1], c[2], pcb_t + c[5] / 2]) cube([c[3], c[4], c[5]], center = true);
+}
 
 // Fit test: wall plate (plate.scad) with the case/jig sitting on the plate face.
 module fit_case() {
   translate([0, 0, plate_t]) {
     base();
-    color("seagreen") translate([0, 0, pcb_under + pcb_t / 2]) cube([pcb_w, pcb_h, pcb_t], center = true);
+    translate([0, 0, pcb_under]) pcb();
   }
 }
 if (part == "fit") { color("silver") plate(); fit_case(); }
+// Clash check: each must render EMPTY (openscad reports "Current top level object is empty").
+else if (part == "clash_lid") intersection() { translate([0, 0, depth / 2]) lid(); translate([0, 0, pcb_under]) pcb(); }
+else if (part == "clash_base") intersection() { base(); translate([0, 0, pcb_under]) pcb(); }
+else if (part == "clash_plate") intersection() { plate(); translate([0, 0, plate_t + pcb_under]) pcb(); }
 else if (part == "fit_jig") { color("silver") plate(); translate([0, 0, plate_t]) jig(); }
