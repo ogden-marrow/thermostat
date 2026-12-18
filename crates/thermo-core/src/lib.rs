@@ -15,6 +15,8 @@
 
 #![no_std]
 
+pub mod ntc;
+
 /// What the user asked for.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Mode {

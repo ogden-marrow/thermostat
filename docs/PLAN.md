@@ -28,7 +28,7 @@ Old thermostat: Braeburn 2020NC set to CONV. The body plugs into the plate with 
  wall plate (existing) ──9 pins──► PCB
                                    ├─ 24VAC (Rc–C) → bridge → buck → 3V3
                                    ├─ ESP32-C6 module (Wi-Fi + BLE commissioning, Matter)
-                                   ├─ AHT20 temp/RH, on an isolated tongue away from heat
+                                   ├─ 10k NTC thermistor → ADC (IO2), at the board edge away from heat
                                    ├─ 3× AC solid-state switch: Rh→W1, Rc→Y1, Rc→G
                                    └─ 1 LED + 1 button (commission / factory reset)
 ```

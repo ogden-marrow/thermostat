@@ -1,20 +1,21 @@
 //! ESP32-C6 firmware entry point. Pin map (docs/schematic.md): HEAT IO18, COOL IO19, FAN IO20,
-//! AHT20 SDA IO22 / SCL IO23, status LED IO21, BOOT IO9 (unused for now).
+//! NTC divider IO2 (ADC1_CH2), status LED IO21, BOOT IO9 (unused for now).
 #![no_std]
 #![no_main]
 
 use embassy_time::{Duration, Instant, Timer};
 use esp_backtrace as _;
 use esp_hal::{
+    Blocking,
+    analog::adc::{Adc, AdcCalCurve, AdcConfig, AdcPin, Attenuation},
     gpio::{Level, Output, OutputConfig},
-    i2c::master::{Config as I2cConfig, I2c},
-    time::Rate,
+    peripherals::{ADC1, GPIO2},
     timer::timg::{MwdtStage, MwdtStageAction, TimerGroup, Wdt},
 };
 use thermo_core::{Config, Outputs};
 use thermo_fw::{
-    aht20::Aht20,
     control::{ControlTask, Pins, Watchdog},
+    ntc::{AdcMv, Ntc},
 };
 
 esp_bootloader_esp_idf::esp_app_desc!();
@@ -32,6 +33,22 @@ impl Pins for HvacPins {
         self.heat.set_level(o.w1.into());
         self.cool.set_level(o.y1.into());
         self.fan.set_level(o.g.into());
+    }
+}
+
+struct NtcAdc {
+    adc: Adc<'static, ADC1<'static>, Blocking>,
+    pin: AdcPin<GPIO2<'static>, ADC1<'static>, AdcCalCurve<ADC1<'static>>>,
+}
+impl AdcMv for NtcAdc {
+    fn read_mv(&mut self) -> Option<u16> {
+        loop {
+            match self.adc.read_oneshot(&mut self.pin) {
+                Ok(mv) => return Some(mv),
+                Err(nb::Error::WouldBlock) => {}
+                Err(nb::Error::Other(_)) => return None,
+            }
+        }
     }
 }
 
@@ -62,16 +79,12 @@ async fn main(_spawner: embassy_executor::Spawner) {
     wdt.set_stage_action(MwdtStage::Stage0, MwdtStageAction::ResetSystem);
     wdt.enable();
 
-    let i2c = I2c::new(
-        p.I2C0,
-        I2cConfig::default().with_frequency(Rate::from_khz(100)),
-    )
-    .unwrap()
-    .with_sda(p.GPIO22)
-    .with_scl(p.GPIO23);
-    let mut sensor = Aht20::new(i2c);
-    Timer::after(Duration::from_millis(100)).await; // AHT20 power-up
-    let _ = sensor.init();
+    let mut adc_cfg = AdcConfig::new();
+    let pin = adc_cfg
+        .enable_pin_with_cal::<_, AdcCalCurve<ADC1>>(p.GPIO2, Attenuation::_11dB)
+        .unwrap();
+    let adc = Adc::new(p.ADC1, adc_cfg).unwrap();
+    let sensor = Ntc::new(NtcAdc { adc, pin });
 
     let mut task = ControlTask::new(sensor, pins, Mwdt(wdt), Config::default(), 0);
     loop {

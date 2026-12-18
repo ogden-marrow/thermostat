@@ -15,7 +15,7 @@ use thermo_sim::{Plant, Room};
 pub const THERMOSTAT_EP: u16 = 1;
 /// KV key the Thermostat handler persists its setpoints under.
 const KV_KEY: u16 = rs_matter::persist::VENDOR_KEYS_START + 0x20;
-/// The sensor reports every this many seconds, as the AHT20 loop will.
+/// The sensor reports every this many seconds, as the firmware NTC loop does.
 const SENSE_EVERY_S: u64 = 10;
 
 pub const NODE: Node<'static> = Node {
