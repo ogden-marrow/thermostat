@@ -7778,7 +7778,7 @@
 				)
 			)
 		)
-		(property "Value" "47n"
+		(property "Value" "100n"
 			(at 138.43 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -7826,7 +7826,7 @@
 		(pin "2"
 			(uuid "d267bed0-ddab-40c4-ab44-ea75d67ede73")
 		)
-		(property "LCSC" "C82219"
+		(property "LCSC" "C1525"
 			(at 138.43 100.33 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -9321,7 +9321,7 @@
 				)
 			)
 		)
-		(property "Value" "green"
+		(property "Value" "red"
 			(at 218.44 132.08 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -9369,7 +9369,7 @@
 		(pin "2"
 			(uuid "101198e1-30b6-48ab-b6ea-ae5f877566fe")
 		)
-		(property "LCSC" "C965804"
+		(property "LCSC" "C2286"
 			(at 218.44 132.08 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -11321,7 +11321,7 @@
 				)
 			)
 		)
-		(property "Value" "31.6k"
+		(property "Value" "47k"
 			(at 519.43 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -11369,7 +11369,7 @@
 		(pin "2"
 			(uuid "51cdf278-5176-4d23-923c-615bd76cb3ca")
 		)
-		(property "LCSC" "C11463"
+		(property "LCSC" "C25792"
 			(at 519.43 64.77 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -15095,7 +15095,7 @@
 				)
 			)
 		)
-		(property "Value" "3.01k"
+		(property "Value" "3k"
 			(at 100.33 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15105,7 +15105,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
 			(at 100.33 96.52 0)
 			(hide yes)
 			(show_name no)
@@ -15143,7 +15143,7 @@
 		(pin "2"
 			(uuid "e02add4d-fe26-46b8-b7f0-8501bde46d25")
 		)
-		(property "LCSC" "C25889"
+		(property "LCSC" "C4211"
 			(at 100.33 100.33 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)
@@ -16724,7 +16724,7 @@
 				)
 			)
 		)
-		(property "Value" "10k"
+		(property "Value" "15k"
 			(at 62.23 100.33 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -16772,7 +16772,7 @@
 		(pin "2"
 			(uuid "83e8e7d1-c294-4a0f-a98e-250e563171c4")
 		)
-		(property "LCSC" "C25744"
+		(property "LCSC" "C25756"
 			(at 62.23 100.33 0)
 			(effects (font (size 1.27 1.27)) (hide yes))
 		)

@@ -10,8 +10,8 @@
 * pessimistic extra the TI model ignores.
 .param gm=350u gmps=12 aol=10000 gbw=2.5e6
 .param fsw=486k
-.param r4=3.01k c4=47n c5=220p   ; issue #78: was 16.9k/4.7n/47p (PM 27 deg worst case)
-.param r2=31.6k r3=10k
+.param r4=3k c4=100n c5=220p   ; issue #78: was 16.9k/4.7n/47p (PM 27 deg worst case); #82: basic parts
+.param r2=47k r3=15k
 .param cout=24u resr=3m
 .param rl=11
 
