@@ -453,6 +453,51 @@ def pour_gnd(board):
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         board.Add(z)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    stitch_gnd(board, gnd)
+
+
+STITCH = 5.0   # mm grid of F.Cu<->B.Cu ground stitching vias
+
+
+def _all(dq):  # this pcbnew build's SWIG deque iterator is broken; rotate through it instead
+    out = []
+    for _ in range(dq.size()):
+        it = dq.front(); dq.pop_front(); dq.push_back(it); out.append(it)
+    return out
+
+
+def stitch_gnd(board, gnd):
+    zones = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetCode() == gnd.GetNetCode()]
+    rules = [z for z in board.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+    # no stitching under any part (covers the module's antenna keep-out, which lives in its footprint)
+    boxes = []
+    for fp in board.GetFootprints():
+        bb = fp.GetBoundingBox(False)
+        boxes.append(tuple(pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())))
+    holes = [(pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y)) for t in _all(board.Tracks()) if t.GetClass() == "PCB_VIA"]
+    holes += [(pcbnew.ToMM(pd.GetPosition().x), pcbnew.ToMM(pd.GetPosition().y)) for pd in board.GetPads() if pd.HasHole()]
+    r = VIA_D / 2 + 0.35
+    xs = [x for x, _ in OUTLINE]; ys = [y for _, y in OUTLINE]
+    n = 0
+    y = min(ys) + STITCH / 2
+    while y < max(ys):
+        x = min(xs) + STITCH / 2
+        while x < max(xs):
+            pts = [pcbnew.VECTOR2I(pcbnew.FromMM(OX + x + dx), pcbnew.FromMM(OY - y + dy))
+                   for dx, dy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r), (.7*r, .7*r), (-.7*r, .7*r), (.7*r, -.7*r), (-.7*r, -.7*r))]
+            ok = all(any(z.HitTestFilledArea(L, p) for z in zones if z.GetLayer() == L) for L in (pcbnew.F_Cu, pcbnew.B_Cu) for p in pts)
+            ok = ok and not any(z.Outline().Contains(pts[0]) for z in rules)
+            px, py = OX + x, OY - y
+            ok = ok and not any(a - 0.6 < px < c + 0.6 and b - 0.6 < py < d + 0.6 for a, b, c, d in boxes)
+            ok = ok and all((OX + x - hx) ** 2 + (OY - y - hy) ** 2 > 2.0 ** 2 for hx, hy in holes)
+            if ok:
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pts[0]); v.SetWidth(pcbnew.FromMM(VIA_D)); v.SetDrill(pcbnew.FromMM(VIA_DRILL))
+                v.SetNet(gnd); board.Add(v); n += 1
+            x += STITCH
+        y += STITCH
+    print("stitching vias:", n)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
 if __name__ == "__main__":

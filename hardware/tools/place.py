@@ -20,6 +20,9 @@ PIN_SLOT = {"P1": 0, "P2": 1, "P3": 2, "P4": 3, "P5": 4, "P6": 6, "P7": 7, "P8":
 HOLES = [(-30, -33), (30, -33), (-30, 28), (14, 28)]
 # three global fiducials (JLC: needed for "tooling holes added by customer", no rails/panel fee); asymmetric so the
 # board cannot be loaded rotated
+# test points (board-only pads, probe with a 1.5 mm tip): rail, ground, buck input, enable, NTC
+TESTPOINTS = [("TP1", "+3V3", 10.0, -30.0), ("TP2", "GND", 14.0, -30.0), ("TP3", "VIN_BUCK", 18.0, -30.0),
+              ("TP4", "ESP_EN", 22.0, -30.0), ("TP5", "NTC_ADC", -26.0, 20.0)]
 FIDUCIALS = [(-44.0, -32.0), (44.0, -32.0), (-44.0, 32.0)]
 BOARD_W, BOARD_H = 100.0, 74.0   # <= 100 x 100 mm: JLC prototype price tier
 CORNER_R = 3.0                   # rounded outer corners
@@ -55,7 +58,7 @@ PLACE = {
     # NTC on the left-edge tongue, level with the module so its run is a straight line; divider + filter by the bridge
     "RT1": (-46.27, 18.0, 0), "R10": (-36.0, 22.0, 90), "C11": (-34.0, 22.0, 90),
 }
-SMD_SILK_OFF = True   # JLC places the SMD parts: no outlines needed. TH parts (owner-soldered) keep theirs
+SMD_SILK_OFF = False  # every part keeps its outline and pin-1 mark (engineering look; edge-crossing silk is trimmed)
 
 # O and B are unused here but the plate may still carry 24 VAC on them (heat-pump wiring), so they count as VAC.
 VAC_NETS = {"RH", "RC", "Y1", "W1", "G_FAN", "VAC_C", "VAC_RC_F", "unconnected-(P6-Pin_1-Pad1)", "unconnected-(P7-Pin_1-Pad1)"}
@@ -247,6 +250,26 @@ def main(netlist, out):
         f.SetExcludedFromPosFiles(True)
         board.Add(f)
 
+    for ref, net, x, y in TESTPOINTS:
+        t = pcbnew.FootprintLoad(f"{FPDIR}/TestPoint.pretty", "TestPoint_Pad_D1.5mm")
+        t.SetReference(ref)
+        t.Reference().SetLayer(pcbnew.F_Fab)
+        t.Value().SetVisible(False)
+        t.SetPosition(P(x, y))
+        t.SetBoardOnly(True)
+        t.SetExcludedFromBOM(True)
+        t.SetExcludedFromPosFiles(True)
+        for pad in t.Pads():
+            pad.SetNet(nets[net])
+        board.Add(t)
+        text(ref[2:] and {"+3V3": "3V3", "GND": "GND", "VIN_BUCK": "VIN", "ESP_EN": "EN", "NTC_ADC": "NTC"}[net],
+             x, y - 2.0, 0.9, pcbnew.F_SilkS, False)
+
+    # top silk: functional block labels
+    for s_, x, y in [("SWITCHES", -5.0, 9.0), ("24VAC IN", 27.5, -14.5), ("BUCK 3V3", 27.5, 9.0),
+                     ("MCU", 7.5, 35.0), ("NTC", -36.0, 27.0), ("USB", 46.5, 35.0), ("TEST", 16.0, -34.0)]:
+        text(s_, x, y, 1.2, pcbnew.F_SilkS, False)
+
     # clean field behind the back wordmark: no B.Cu tracks or vias (pour only)
     kw = pcbnew.ZONE(board)
     kw.SetIsRuleArea(True)
@@ -318,11 +341,11 @@ def main(netlist, out):
     stack = """\t\t(stackup
 \t\t\t(layer "F.SilkS" (type "Top Silk Screen") (color "White"))
 \t\t\t(layer "F.Paste" (type "Top Solder Paste"))
-\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "#151515F2") (thickness 0.01))
+\t\t\t(layer "F.Mask" (type "Top Solder Mask") (color "Green") (thickness 0.01))
 \t\t\t(layer "F.Cu" (type "copper") (thickness 0.035))
 \t\t\t(layer "dielectric 1" (type "core") (thickness 1.51) (material "FR4") (epsilon_r 4.5) (loss_tangent 0.02))
 \t\t\t(layer "B.Cu" (type "copper") (thickness 0.035))
-\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "#151515F2") (thickness 0.01))
+\t\t\t(layer "B.Mask" (type "Bottom Solder Mask") (color "Green") (thickness 0.01))
 \t\t\t(layer "B.Paste" (type "Bottom Solder Paste"))
 \t\t\t(layer "B.SilkS" (type "Bottom Silk Screen") (color "White"))
 \t\t\t(copper_finish "ENIG")
