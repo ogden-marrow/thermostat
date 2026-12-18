@@ -23,7 +23,7 @@ hooks = [[-47.2, 33.2], [31.6, 36.3], [-43.7, -32.7], [43.4, -33.4]];  // TL TR 
 hook_w = 13;   hook_h = 10;    // receiver pocket: scan footprint 11x8 + 1 mm each side (scan error is +-2% = +-0.9 mm at x=47)
 // plate outline etc.: see plate.scad (included at the bottom)
 // --- PCB ---
-pcb_w = 104; pcb_h = 74; pcb_t = 1.6; screw_d = 2.2;   // outline itself: pcb_outline in pcb.scad
+pcb_w = 100; pcb_h = 74; pcb_t = 1.6; screw_d = 2.2;   // outline itself: pcb_outline in pcb.scad
 // Plate frame: case back sits on the plate face (z = plate_t above the wall).
 block_h = tb_top - plate_t;   // blocks rise 13 mm above the case back
 housing_gap = 2;                                         // plug housing between block top and PCB underside (ASSUMED)

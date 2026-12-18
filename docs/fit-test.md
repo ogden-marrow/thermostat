@@ -27,13 +27,13 @@ for p in clash_lid clash_base clash_plate; do openscad -D "part=\"$p\"" -o /tmp/
 | Layout holes vs case bosses | identical: (−30,−33), (30,−33), (−30,28), (14,28) |
 | Board ∩ plate | empty |
 | Board ∩ base | contact only: boss tops touch the board underside at z = 15 (zero volume) |
-| Board ∩ lid | **C1 clashes by 0.1 mm** (8 × 11.5 mm can reaches z = 28.1, lid ceiling 28.0). Everything else has ≥ 6.9 mm (L1, 4.5 mm, is next tallest) |
+| Board ∩ lid | empty. Tallest part is C1 (C2980173, 6.3 × 7.7 mm can, 8.0 mm with tolerance): top at z = 24.6 vs lid ceiling 28.0, **3.4 mm margin** |
 | LED D6 / light pipe | both at (0, 30): `case.scad` now places the pipe from the layout |
 | SW2 / pinhole | both at (0, −30) |
 | AHT20 / vents | sensor at (43, −31); the bottom vents in base and lid moved from x = 30 to the sensor's x (they missed it) |
 | Hook receivers | TL and TR receivers sit under the board's corners in plan; hooks top out 7.2 mm below the board, so no clash |
 
-C1 fix options: a lower can (8 × 10 or 10 × 10 mm), a 1 mm bump in the lid over C1, or bend C1 over at assembly. Follow-up.
+Earlier run (104 mm board, radial C1 8 × 11.5 mm) clashed by 0.1 mm; fixed by the SMD C1 and the 100 mm board (#102, #103).
 
 **Assumptions not in the scan** (the jig is what verifies them): terminal block is 10 mm deep in y, sockets are 1.6 mm × 6 mm deep,
 BL/BR hook height = 16.5 mm, the plug housing standing the PCB off the block is 2 mm.

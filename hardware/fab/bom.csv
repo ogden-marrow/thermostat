@@ -1,5 +1,5 @@
 "Comment","Designator","Footprint","LCSC Part #"
-"100u_63V","C1","CP_Radial_D8.0mm_P3.50mm","C2990945"
+"100u_50V","C1","CP_Elec_6.3x7.7","C2980173"
 "2.2u_100V","C2,C12","C_1206_3216Metric","C170101"
 "100n","C3,C4,C9,C11","C_0402_1005Metric","C1525"
 "220p","C5","C_0402_1005Metric","C1530"

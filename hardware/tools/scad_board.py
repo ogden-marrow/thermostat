@@ -12,7 +12,7 @@ from place import OUTLINE, OX, OY  # noqa: E402
 
 # body height above the board top, mm (datasheet / KiCad 3D model; conservative where unknown)
 HEIGHT = {
-    "CP_Radial_D8.0mm_P3.50mm": 11.5,      # 8 x 11.5 can, typical for 100 uF 63 V
+    "CP_Elec_6.3x7.7": 8.0,                # C1 C2980173: 6.3 x 7.7 mm can, +0.3 mm tolerance
     "L_7.3x7.3_H4.5": 4.5,
     "ESP32-C6-MINI-1": 2.45,
     "USB_C_Receptacle_HRO_TYPE-C-31-M-12": 3.3,

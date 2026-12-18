@@ -15253,7 +15253,7 @@
 				)
 			)
 		)
-		(property "Value" "100u_63V"
+		(property "Value" "100u_50V"
 			(at 214.63 64.77 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -15263,7 +15263,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm"
+		(property "Footprint" "Capacitor_SMD:CP_Elec_6.3x7.7"
 			(at 214.63 60.96 0)
 			(hide yes)
 			(show_name no)
@@ -15295,7 +15295,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C2990945"
+		(property "LCSC" "C2980173"
 			(at 214.63 60.96 0)
 			(hide yes)
 			(show_name no)

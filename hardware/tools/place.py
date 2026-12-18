@@ -18,7 +18,7 @@ PIN_PITCH, PIN_ROW_X, PIN_ROW_Y = 5.08, -5.0, -16.5
 # P1..P8 = Rh Rc Y1 G W1 | (W2 slot empty) | O B C  -> positions 0..4, 6, 7, 8
 PIN_SLOT = {"P1": 0, "P2": 1, "P3": 2, "P4": 3, "P5": 4, "P6": 6, "P7": 7, "P8": 8}
 HOLES = [(-30, -33), (30, -33), (-30, 28), (14, 28)]
-BOARD_W, BOARD_H = 104.0, 74.0
+BOARD_W, BOARD_H = 100.0, 74.0   # <= 100 x 100 mm: JLC prototype price tier
 
 # ref: (x, y, rotation deg)
 PLACE = {
@@ -29,7 +29,7 @@ PLACE = {
     # 24 VAC input: C pin -> D1 TVS, R16 surge resistor from Rc, bridge D2
     "R16": (30.0, -9.0, 90), "D1": (24.0, -18.0, 0), "D2": (22.0, -6.0, 0),
     # buck (TPS54360B), well away from the AHT20
-    "C1": (3.0, 12.0, 0), "C2": (14.0, 9.0, 0), "C12": (14.0, 13.0, 0),
+    "C1": (5.0, 12.0, 0), "C2": (14.0, 9.0, 0), "C12": (14.0, 13.0, 0),
     "U2": (21.0, 12.0, 90), "C3": (21.0, 6.5, 0), "R1": (26.0, 14.0, 90), "R2": (16.5, 17.0, 0),
     "R3": (16.5, 18.5, 0), "R4": (26.0, 10.0, 90), "C4": (28.0, 10.0, 90), "C5": (28.0, 14.0, 90),
     "D5": (12.0, 21.0, 90), "L1": (24.0, 21.0, 0), "C6": (6.0, 20.0, 90), "C7": (3.0, 20.0, 90),
@@ -37,11 +37,11 @@ PLACE = {
     # ESP32-C6 at the top edge, antenna up; footprint keep-out covers the antenna area
     "U1": (40.0, 26.0, 0), "C8": (31.5, 24.0, 90), "C9": (31.5, 21.0, 90), "C10": (36.0, 15.5, 0),
     "R7": (39.0, 15.5, 0), "R8": (42.0, 15.5, 0), "R15": (45.0, 15.5, 0), "SW1": (34.0, 10.0, 0),
-    "J2": (48.6, 6.0, 90), "R5": (39.0, 0.5, 90), "R6": (37.5, 0.5, 90),
+    "J2": (46.6, 6.0, 90), "R5": (39.0, 0.5, 90), "R6": (37.5, 0.5, 90),
     # status LED under the lid light pipe (0, 30); commission button under the pinhole (0, -30)
     "D6": (0.0, 30.0, 0), "R9": (3.0, 30.0, 0), "SW2": (0.0, -30.0, 0),
     # AHT20 on the slotted tongue (bottom right, by the case sensor vents)
-    "U4": (43.0, -31.0, 0), "C11": (43.0, -27.5, 0), "R10": (48.0, -18.0, 90), "R11": (49.5, -18.0, 90),
+    "U4": (43.0, -31.0, 0), "C11": (43.0, -27.5, 0), "R10": (45.5, -18.0, 90), "R11": (47.0, -18.0, 90),
 }
 
 # O and B are unused here but the plate may still carry 24 VAC on them (heat-pump wiring), so they count as VAC.
@@ -50,8 +50,8 @@ POWER_NETS = {"GND", "+3V3", "VIN_BUCK", "BUCK_SW"}  # VBUS: bench-only, 0.2 mm 
 
 # board outline incl. the L-shaped slot that frees the sensor tongue (attached on the right)
 SLOT_X0, SLOT_W, SLOT_Y, SLOT_X1 = 35.0, 1.5, -23.0, 46.0
-OUTLINE = [(-52, -37), (SLOT_X0, -37), (SLOT_X0, SLOT_Y + SLOT_W), (SLOT_X1, SLOT_Y + SLOT_W),
-           (SLOT_X1, SLOT_Y), (SLOT_X0 + SLOT_W, SLOT_Y), (SLOT_X0 + SLOT_W, -37), (52, -37), (52, 37), (-52, 37)]
+OUTLINE = [(-50, -37), (SLOT_X0, -37), (SLOT_X0, SLOT_Y + SLOT_W), (SLOT_X1, SLOT_Y + SLOT_W),
+           (SLOT_X1, SLOT_Y), (SLOT_X0 + SLOT_W, SLOT_Y), (SLOT_X0 + SLOT_W, -37), (50, -37), (50, 37), (-50, 37)]
 
 
 def P(x, y):
@@ -189,7 +189,7 @@ def main(netlist, out):
     ka.SetLayerSet(pcbnew.LSET.AllCuMask())
     o = ka.Outline()
     o.NewOutline()
-    for x, y in [(SLOT_X0, -38), (53, -38), (53, SLOT_Y + SLOT_W + 0.5), (SLOT_X0, SLOT_Y + SLOT_W + 0.5)]:
+    for x, y in [(SLOT_X0, -38), (51, -38), (51, SLOT_Y + SLOT_W + 0.5), (SLOT_X0, SLOT_Y + SLOT_W + 0.5)]:
         o.Append(P(x, y))
     board.Add(ka)
 
