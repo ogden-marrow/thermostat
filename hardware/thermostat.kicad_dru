@@ -1,0 +1,11 @@
+(version 1)
+
+# 24 VAC field wiring (R, C, W1, Y1, G and the filtered C/Rc) stays >= 2 mm from every low-voltage net.
+(rule "24VAC creepage"
+  (constraint clearance (min 2mm))
+  (condition "A.NetClass == 'VAC' && B.NetClass != 'VAC'"))
+
+# JLCPCB 2-layer capabilities
+(rule "JLC via"
+  (constraint hole_size (min 0.3mm))
+  (constraint via_diameter (min 0.5mm)))
