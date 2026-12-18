@@ -3,3 +3,4 @@ hardware/.kicad-mcp/
 hardware/output/
 *.kicad_prl
 *-backups/
+hardware/tools/astar.so

@@ -65,3 +65,7 @@ jobs:
           if awk -F'","' 'NR>1 && ($2 ~ /^"?$/ || $2=="\"")' /tmp/bom.csv | grep -q .; then
             echo "components without an LCSC field:"; awk -F'","' 'NR>1 && $2 ~ /^"?$/' /tmp/bom.csv; exit 1
           fi
+      - name: PCB DRC must report 0 violations (incl. schematic parity)
+        run: |
+          kicad-cli pcb drc --schematic-parity --severity-all --exit-code-violations -o /tmp/drc.rpt hardware/thermostat.kicad_pcb \
+            || { cat /tmp/drc.rpt; exit 1; }
