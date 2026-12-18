@@ -20,8 +20,8 @@ which JLC charges about $3 setup each per order.
 | USB | USB-C 16P | C2765186 | 1 | 0.08 | Ext | Flashing and power on the bench |
 | USB OR-ing | 1N5819WS | C191023 | 1 | 0.01 | **Basic** | USB 5 V and 24 VAC rails can't fight |
 | Buttons | TS-1187A | C318884 | 2 | 0.02 | **Basic** | BOOT + commission/reset |
-| LED | green 0603 | (pick basic) | 1 | 0.01 | Basic | Status |
-| Passives | R/C 0402–1206 | LCSC field on every schematic part (CI-enforced) | ~30 | ~0.01 | Mostly basic | Not basic (no basic equivalent exists in the index): 31.6k C11463, 3.01k C25889, 47n C82219, 2.2 µF 100 V C170101, green 0603 LED C965804 |
+| LED | red 0603 KT-0603R | C2286 | 1 | 0.01 | **Basic** | Status; 1k series ≈ 1.3 mA, fine for an indicator |
+| Passives | R/C 0402–1206 | LCSC field on every schematic part (CI-enforced) | ~30 | ~0.01 | Mostly basic | Only extended passive left: 2.2 µF 100 V ×2 (C170101, no basic part exists). Buck divider/comp use basic parts: R2 47k C25792, R3 15k C25756, R4 3k 0603 C4211, C4 100n C1525 (#82) |
 | Plate pins | X6511WV-01H-C60D30 single pin, 0.64 mm sq., 6.0 mm mating, gold | C5242194 | 8 | 0.03 | Ext (THT) | One part placed 8× at 5.08 mm (W2 empty): no 5.08 straight header is stocked. Grip in the plate sockets to be confirmed (#65) |
 
 Parts ≈ $9.60/board. Order totals and fees live in [cost.md](cost.md) only.
