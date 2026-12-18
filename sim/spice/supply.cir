@@ -21,10 +21,10 @@ D1 ac1 vb DB
 D2 ac2 vb DB
 D3 0 ac1 DB
 D4 0 ac2 DB
-* C1 100 uF 50 V SMD electrolytic 6.3x7.7 (C2980173), ESR 1.6 ohm (DF 0.12 at 120 Hz, typical for the size; conservative); C2 2.2 uF X7R at buck VIN
+* C1 100 uF 50 V radial electrolytic 8x12 (C2749, Rev B through-hole), ESR 1.6 ohm kept (conservative for 8x12); C2 4.7 uF 50 V X7R 1206 (C29823, basic) at buck VIN
 C1 vb c1x 100u IC=0
 Resr c1x 0 1.6
-C2 vb 0 2.2u IC=0
+C2 vb 0 4.7u IC=0
 * constant-power load, 0 below UVLO
 Vpw pw 0 DC 1.55   ; load power in W (alter per case); 0.4 A * 3.3 V / 0.85
 Bload vb 0 I = 0.5*(1+tanh((V(vb)-4.3)*5)) * V(pw)/max(V(vb),4.3)

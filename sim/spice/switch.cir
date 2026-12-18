@@ -4,6 +4,8 @@
 * Loop: transformer (24 or 30 VAC) -> coil (R + L, ~0.3 A) -> PhotoMOS output -> W1/Y1/G -> back to C.
 * The switch is opened at 16 phase angles of the line cycle (hardest cut = at current peak)
 * with a 10 us fall time (worse than the real, slower PhotoMOS turn-off).
+* Rev B (#106) checked dropping the per-switch TVS for an RC snubber only (47-100 ohm + 47-100 nF):
+* the switch then rises to 400-1060 V, far over the 100 V PhotoMOS rating, so D7-D9 stay.
 * Assumptions (not from the QX173 datasheet, which could not be fetched): Ron 1 ohm, Coff 50 pF.
 Vamp amp 0 DC 24
 Bsrc src 0 V = V(amp)*1.41421356*sin(2*3.14159265*60*time)
