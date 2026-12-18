@@ -21,9 +21,9 @@ D1 ac1 vb DB
 D2 ac2 vb DB
 D3 0 ac1 DB
 D4 0 ac2 DB
-* C1 100 uF 63 V electrolytic, ESR 0.5 ohm; C2 2.2 uF X7R at buck VIN
+* C1 100 uF 50 V SMD electrolytic 6.3x7.7 (C2980173), ESR 1.6 ohm (DF 0.12 at 120 Hz, typical for the size; conservative); C2 2.2 uF X7R at buck VIN
 C1 vb c1x 100u IC=0
-Resr c1x 0 0.5
+Resr c1x 0 1.6
 C2 vb 0 2.2u IC=0
 * constant-power load, 0 below UVLO
 Vpw pw 0 DC 1.55   ; load power in W (alter per case); 0.4 A * 3.3 V / 0.85

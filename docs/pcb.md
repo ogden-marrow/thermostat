@@ -4,7 +4,7 @@
 |---|---|
 | ![](img/pcb_top.png) | ![](img/pcb_bottom.png) |
 
-`hardware/thermostat.kicad_pcb`: 104 × 74 mm, 2 layers, 1.6 mm, all SMD on top except the plate pins P1–P8 and C1.
+`hardware/thermostat.kicad_pcb`: 100 × 74 mm (inside JLC's ≤ 100 × 100 mm prototype price), 2 layers, 1.6 mm, all SMD on top except the plate pins P1–P8.
 DRC (all severities, with schematic parity) reports 0 violations; CI runs it on every push.
 
 Frame below is the case frame (mm, x right, y up, looking at the wall, origin = plate centre), same as `enclosure/case.scad`.
@@ -45,7 +45,7 @@ data pins have a hand fan-out in `USB_FANOUT`. Placement lives in `PLACE` in `pl
 board bottom-left). CI regenerates them and uploads them as the `fab` artifact. **Check part rotations in JLC's placement preview
 before paying**: JLC's footprint zero orientation differs from KiCad's for some packages (SOP-4, SOIC-4, PowerPAD, USB-C).
 
-## Known issue
+## C1 height
 
-**C1 (100 µF 63 V, 8 mm radial, C2990945) is typically an 8 × 11.5 mm can; the lid leaves ~6 mm above the board** (fit-test.md).
-Needs a low-profile bulk cap (e.g. SMD can ≤ 6 mm or several 1206/1210 ceramics) or a lid bump; tracked as a follow-up.
+C1 is C2980173, a 100 µF 50 V 6.3 × 7.7 mm SMD can (8.0 mm with tolerance). It replaced the 8 × 11.5 mm radial C2990945, which hit the lid by 0.1 mm.
+The bulk rail peaks at most 48 V in `sim/spice/supply.cir` (SMBJ48CA standoff check), under the 50 V rating.
