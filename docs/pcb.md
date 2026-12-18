@@ -24,7 +24,7 @@ module, so its trace is one straight run; the USB header sits on the right edge,
 | Plate pins P1–P8 | y = −16.5, 5.08 mm pitch centred on x = −5.0: Rh Rc Y1 G W1 · (W2 empty) · O B C ([mechanical.md](mechanical.md), `plate.scad`) |
 | 24 VAC creepage | Rh, Rc, Y1, G, W1, C, the filtered C/Rc, and O/B (they may be live on heat-pump wiring) are net class `VAC`: custom rule `hardware/thermostat.kicad_dru` keeps them ≥ 2 mm from every low-voltage net and the GND pour; VAC-to-VAC ≥ 0.6 mm (IPC-2221 B2, 34 V peak) |
 | ESP32-C6 antenna | Module at (−5, 26), antenna at the top edge; the footprint's keep-out (no tracks, vias or pour) covers the antenna area |
-| NTC RT1 | (−46.3, 18), on a 9 × 10 mm tongue at the left edge, freed by 1.2 mm slots above, below and on its right, joined by a 3 mm bridge toward the module; no pour or vias on it. ~65 mm from the buck (U2) and ~41 mm from the module |
+| NTC RT1 | (−46.3, 18), on a 9 × 10 mm tongue at the left edge, freed by 1.2 mm slots above, below and on its right, joined by a 3 mm bridge toward the module; no pour or vias on it. ~71 mm from the buck (U2) and ~42 mm from the module |
 | Status LED D6 | (−5, −24), under the lid light pipe; below the pin row so the module's control lines run straight down the axis |
 | RESET SW1 | (−5, −30), under the lid pinhole (the BOOT button is gone, #106) |
 | USB header J2 | Right edge at (46.5, 25), level with the module: 1 × 4, 2.54 mm (VBUS, D−, D+, GND); bench flashing only |
