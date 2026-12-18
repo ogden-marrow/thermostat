@@ -12,8 +12,8 @@ kicad-cli pcb export drill --format excellon --drill-origin plot --excellon-unit
   --generate-map --map-format gerberx2 -o "$OUT/gerbers/" "$PCB" >/dev/null
 (cd "$OUT/gerbers" && rm -f ../thermostat-gerbers.zip && zip -q -X ../thermostat-gerbers.zip ./*)
 
-# BOM (JLC columns): one line per LCSC part
-kicad-cli sch export bom --exclude-dnp --group-by 'LCSC,Value,Footprint' --ref-range-delimiter '' \
+# BOM (JLC columns): one line per LCSC part. Group by LCSC alone: JLC rejects two lines with the same part (#105: SW1 RESET + SW2 BOOT)
+kicad-cli sch export bom --exclude-dnp --group-by 'LCSC' --ref-range-delimiter '' \
   --fields 'Value,Reference,Footprint,LCSC' --labels 'Comment,Designator,Footprint,LCSC Part #' \
   -o "$OUT/bom.csv" thermostat.kicad_sch >/dev/null
 sed -i 's/"[^",:]*:\([^",]*\)"/"\1"/' "$OUT/bom.csv"   # drop the library prefix from Footprint
