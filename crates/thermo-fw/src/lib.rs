@@ -5,5 +5,5 @@
 #[cfg(test)]
 extern crate std;
 
-pub mod aht20;
 pub mod control;
+pub mod ntc;

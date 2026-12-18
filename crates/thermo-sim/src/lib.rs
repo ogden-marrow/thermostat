@@ -2,7 +2,7 @@
 //!
 //! One thermal mass (air + furnishings) exchanges heat with the outdoors through an envelope
 //! conductance; the furnace and AC inject or remove heat with a first-order ramp (heat exchanger
-//! warm-up). The sensor reads with a lag and quantization like the AHT20. Time steps are 1 s.
+//! warm-up). The sensor reads with a lag and quantization like the NTC reading. Time steps are 1 s.
 
 use thermo_core::{Config, Controller, FanMode, Inputs, Mode, Outputs, Reading, Running};
 
