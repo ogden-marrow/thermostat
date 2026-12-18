@@ -7,9 +7,9 @@
 
 use thermo_core::{Config, Controller, FanMode, Inputs, Mode, Outputs, Reading};
 
-/// Latest temperature in °C, or `None` if the sensor failed. Called once per tick.
+/// Latest temperature in °C, or `None` if the sensor has no usable reading. Called once per tick.
 pub trait Sensor {
-    fn read_c(&mut self) -> Option<f32>;
+    fn read_c(&mut self, now_s: u64) -> Option<f32>;
 }
 
 /// The three HVAC switches (HEAT, COOL, FAN PhotoMOS LEDs).
@@ -57,7 +57,7 @@ impl<S: Sensor, P: Pins, W: Watchdog> ControlTask<S, P, W> {
 
     /// One tick: sample, decide, drive the pins, then feed the watchdog.
     pub fn tick(&mut self, now_s: u64) -> Outputs {
-        if let Some(temp_c) = self.sensor.read_c() {
+        if let Some(temp_c) = self.sensor.read_c(now_s) {
             self.last = Some(Reading {
                 temp_c,
                 at_s: now_s,
@@ -87,7 +87,7 @@ mod tests {
 
     struct FakeSensor(Rc<Cell<Option<f32>>>);
     impl Sensor for FakeSensor {
-        fn read_c(&mut self) -> Option<f32> {
+        fn read_c(&mut self, _now_s: u64) -> Option<f32> {
             self.0.get()
         }
     }

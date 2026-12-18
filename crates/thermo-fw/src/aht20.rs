@@ -36,19 +36,41 @@ pub fn crc8(data: &[u8]) -> u8 {
     crc
 }
 
-/// Temperature in °C from a checked 7-byte frame.
-fn temp_c(f: &[u8; 7]) -> f32 {
-    let raw = (u32::from(f[3] & 0x0F) << 16) | (u32::from(f[4]) << 8) | u32::from(f[5]);
+/// The raw 20-bit temperature word of a checked 7-byte frame.
+fn raw_temp(f: &[u8; 7]) -> u32 {
+    (u32::from(f[3] & 0x0F) << 16) | (u32::from(f[4]) << 8) | u32::from(f[5])
+}
+
+fn raw_to_c(raw: u32) -> f32 {
     raw as f32 * 200.0 / 1_048_576.0 - 50.0
 }
 
+/// A raw word that never changes for this long means a frozen sensor (#91).
+pub const STUCK_AFTER_S: u64 = 600;
+/// This many CRC failures in a row means a bad bus or sensor (#91).
+pub const MAX_CRC_FAILS: u8 = 3;
+/// The AHT20's rated range; a reading outside it is a fault, not a temperature (#91).
+pub const MIN_C: f32 = -40.0;
+pub const MAX_C: f32 = 85.0;
+
 pub struct Aht20<I> {
     i2c: I,
+    last_raw: Option<u32>,
+    /// When `last_raw` last took a new value.
+    changed_at_s: u64,
+    crc_fails: u8,
+    last_good: Option<f32>,
 }
 
 impl<I: I2c> Aht20<I> {
     pub fn new(i2c: I) -> Self {
-        Self { i2c }
+        Self {
+            i2c,
+            last_raw: None,
+            changed_at_s: 0,
+            crc_fails: 0,
+            last_good: None,
+        }
     }
 
     /// Load the calibration if the sensor reports it missing. Call once after the 100 ms power-up
@@ -70,6 +92,10 @@ impl<I: I2c> Aht20<I> {
 
     /// Temperature of the conversion started by the last [`trigger`](Self::trigger).
     pub fn read(&mut self) -> Result<f32, Error<I::Error>> {
+        self.read_raw().map(raw_to_c)
+    }
+
+    fn read_raw(&mut self) -> Result<u32, Error<I::Error>> {
         let mut f = [0u8; 7];
         self.i2c.read(ADDR, &mut f).map_err(Error::I2c)?;
         if f[0] & STATUS_BUSY != 0 {
@@ -78,17 +104,42 @@ impl<I: I2c> Aht20<I> {
         if crc8(&f[..6]) != f[6] {
             return Err(Error::Crc);
         }
-        Ok(temp_c(&f))
+        Ok(raw_temp(&f))
     }
 }
 
 impl<I: I2c> crate::control::Sensor for Aht20<I> {
-    /// Collect the conversion started last tick, then start the next. A failure (including the
-    /// very first call, when nothing was triggered yet) reads as `None`.
-    fn read_c(&mut self) -> Option<f32> {
-        let t = self.read().ok();
+    /// Collect the conversion started last tick, then start the next. `None` means no usable
+    /// reading: a failed read (including the first call, when nothing was triggered yet), or a
+    /// fault: 3 CRC failures in a row, a raw word unchanged for 10 min, or a value outside
+    /// -40..85 °C. One or two CRC failures in a row repeat the last good value instead.
+    fn read_c(&mut self, now_s: u64) -> Option<f32> {
+        let r = self.read_raw();
         let _ = self.trigger();
-        t
+        match r {
+            Err(Error::Crc) => {
+                self.crc_fails = self.crc_fails.saturating_add(1);
+                return if self.crc_fails >= MAX_CRC_FAILS {
+                    None
+                } else {
+                    self.last_good
+                };
+            }
+            Err(_) => return None,
+            Ok(_) => self.crc_fails = 0,
+        }
+        let raw = r.ok()?;
+        if self.last_raw != Some(raw) {
+            self.last_raw = Some(raw);
+            self.changed_at_s = now_s;
+        }
+        let t = raw_to_c(raw);
+        if now_s.saturating_sub(self.changed_at_s) >= STUCK_AFTER_S || !(MIN_C..=MAX_C).contains(&t)
+        {
+            return None;
+        }
+        self.last_good = Some(t);
+        Some(t)
     }
 }
 
@@ -198,5 +249,51 @@ mod tests {
         s.i2c.status = 0x00;
         s.init().unwrap();
         assert_eq!(s.i2c.writes, [vec![0x71], vec![0xBE, 0x08, 0x00]]);
+    }
+
+    fn ok_frame(raw: u32) -> [u8; 7] {
+        frame(raw)
+    }
+
+    #[test]
+    fn stuck_raw_word_for_10_min_is_no_reading() {
+        use crate::control::Sensor;
+        let mut s = Aht20::new(fake(ok_frame(393_216)));
+        assert!(s.read_c(0).is_some());
+        assert!(s.read_c(599).is_some());
+        assert_eq!(s.read_c(600), None);
+        assert_eq!(s.read_c(700), None);
+        // One bit changes: back to normal.
+        s.i2c.frame = ok_frame(393_217);
+        assert!(s.read_c(701).is_some());
+    }
+
+    #[test]
+    fn three_consecutive_crc_failures_is_no_reading() {
+        use crate::control::Sensor;
+        let mut s = Aht20::new(fake(ok_frame(393_216)));
+        assert!(s.read_c(0).is_some());
+        let mut bad = ok_frame(393_300);
+        bad[6] ^= 1;
+        s.i2c.frame = bad;
+        // First two failures repeat the last good value, the third is a fault.
+        assert!(s.read_c(1).is_some());
+        assert!(s.read_c(2).is_some());
+        assert_eq!(s.read_c(3), None);
+        assert_eq!(s.read_c(4), None);
+        // A good frame resets the count.
+        s.i2c.frame = ok_frame(393_400);
+        assert!(s.read_c(5).is_some());
+        s.i2c.frame = bad;
+        assert!(s.read_c(6).is_some());
+    }
+
+    #[test]
+    fn out_of_range_value_is_no_reading() {
+        use crate::control::Sensor;
+        // raw 0 = -50 °C, raw 0xFFFFF = ~150 °C: both outside -40..85.
+        assert_eq!(Aht20::new(fake(ok_frame(0))).read_c(0), None);
+        assert_eq!(Aht20::new(fake(ok_frame(0xFFFFF))).read_c(0), None);
+        assert!(Aht20::new(fake(ok_frame(393_216))).read_c(0).is_some());
     }
 }
