@@ -1,5 +1,8 @@
 # Spec conformance check: datasheets vs `hardware/thermostat.kicad_sch` (#63)
 
+**Rev B (#106):** the AHT20 (row 20), USB-C J2 and USBLC6-2 are gone from the board; rows for them are kept as history. The NTC
+(RT1, 10k B3950 into IO2 through a 10k divider) and the 1 × 4 USB header need no pin-map check beyond the netlist.
+
 Netlist from `kicad-cli sch export netlist`. Datasheets fetched from manufacturer sites 2026-12-17.
 **Partial:** the check covers QX173, MB10S, TPS54360B, ESP32-C6-MINI-1, USBLC6-2, AHT20, SMBJ48CA. Not done: USB-C
 J2 (no vendor datasheet; pinout matches the standard USB-C names), AHT20-F-specific datasheet (the Seeed-hosted

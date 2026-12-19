@@ -3,7 +3,46 @@
 Last updated 2026-12-18. Tags: **[live]** = read from a public page/index today; **[est]** = estimate, confirm in the JLC quoter before ordering.
 Update at each milestone and post the delta on #7.
 
-## v1 board: 2 assembled boards + case (#33, updated 2026-12-18 for #102/#103)
+## Rev B: 2 assembled boards (#106, updated 2026-12-18 after the first real quote)
+
+**Real quote (Rev B with ESP32-C6-MINI-1, black mask, Standard):** $160.31 for 2 boards, of which ~$95 was fixed fees. Three levers
+were applied to cut it (all in `hardware/fab` now):
+
+1. **Module → ESP32-C6-WROOM-1-N8 (C5366877).** Castellated edge pads instead of the MINI's LGA: JLC lists it for **Economic and
+   Standard** assembly and does not require X-ray (the MINI is Standard-only with X-ray required, $8.25). Still an extended part.
+2. **3 fiducials (FID1–3) on the board**, so order with **"Tooling holes: Added by Customer"** and no edge rails. That removes the
+   $25.75 panel/rails fee.
+3. **Feeder fees:** 4 extended lines (WROOM, TPS54360B, QX173 PhotoMOS, L1). Not reducible further:
+   - The 4 × SMBJ48CA TVS are one *preferred* line (no feeder fee). Replacing them with an RC snubber fails `sim/spice/switch.cir`
+     (400–1060 V spikes), so they stay.
+   - No basic or preferred 33 µH power inductor fits the buck, so L1 stays extended.
+
+Owner decision 2026-12-18: green mask is fine. Economic is the target.
+
+**[est] — confirm in the JLC quoter** (upload `thermostat-gerbers.zip`, `bom.csv`, `cpl.csv`, qty 2):
+
+| Line | Economic, green + ENIG | Standard, black + ENIG |
+|---|---|---|
+| PCB 2-layer 100 × 74 mm, qty 5 | 2.00 | 2.00 (+ colour per quote) |
+| ENIG finish [est] | 14.00 | 14.00 |
+| Setup + stencil | 8.18 + 1.50 | 25.56 + 1.50 |
+| Extended feeder loading, 4 × $3.07 | 12.28 | 12.28 |
+| Components, 2 boards (WROOM ~$0.30 more than the MINI) | 17.80 | 17.80 |
+| SMT joints + packaging | 1.10 | 1.10 |
+| X-ray | 0 (castellated) | 0 (castellated) |
+| Panel / rails | 0 (customer tooling + fiducials) | 0 (customer tooling + fiducials) |
+| **Assembled boards, before shipping** | **~$57** | **~$125** (real $160.31 − X-ray − panel fee, ± the module delta) |
+
+Through-hole parts for the owner: $1.20 for 2 boards.
+
+Ordering notes:
+- **Assembly type:** Economic.
+- **Mask colour:** green.
+- **Surface finish:** ENIG. HASL saves ~$13 and works too, but ENIG suits the module and the PowerPAD.
+- **Tooling holes:** Added by Customer.
+- **Check U1 rotation in the CPL preview.** The WROOM footprint was made in-house, so JLC may need a 0/180° offset.
+
+## Rev A (superseded): 2 assembled boards + case (#33)
 
 **[est] — not a website quote.** JLC's assembly quote needs a login and the Gerber/BOM/CPL upload, which wasn't done from
 this session. Numbers below are from JLC's published fee schedule (inputs table) and the real board and case.
@@ -40,7 +79,7 @@ The plate pins are still THT, so standard assembly setup ($25.56) stays.
 | Shipping to US (DHL/DDP) | $30 / $35 / $40 for 2 / 5 / 10 | est | no public rate table |
 | Duties/tariffs | 10% of goods value | est | [JLC US tariff FAQ](https://jlcpcb.com/help/article/us-tariff-policy-faq): JLC's own DDP rate is 10% (a 12.5% federal rate applies from 2026-07-24). De minimis is gone, so duty always applies. Using your own DHL account bills duty plus a brokerage fee (about $17 min, reported) instead. |
 | ESP32-C6-DevKitC-1 | ~$10 | est (Digi-Key lists €7.65 ex VAT, stock varies) | [Digi-Key](https://www.digikey.es/en/products/detail/espressif-systems/ESP32-C6-DEVKITC-1-N8/17728861) |
-| Other prototype parts (#28: AHT20/SHT40 breakout, PhotoMOS modules, jumpers) | ~$15 | est | #28 |
+| Other prototype parts (#28: sensor breakout, PhotoMOS modules, jumpers) | ~$15 | est | #28 |
 
 ## Case geometry (from `enclosure/out/*.stl`, solid volume computed from the mesh)
 | Part | Bounding box (mm) | Volume |
