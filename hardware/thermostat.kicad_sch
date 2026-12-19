@@ -6184,7 +6184,7 @@
 			)
 		)
 	)
-	(global_label "HEAT_IO18"
+	(global_label "HEAT_IO20"
 		(shape bidirectional)
 		(at 100.33 193.04 90)
 		(effects
@@ -6426,7 +6426,7 @@
 			)
 		)
 	)
-	(global_label "FAN_IO20"
+	(global_label "HEAT_IO20"
 		(shape bidirectional)
 		(at 478.79 127 0)
 		(effects
@@ -6844,7 +6844,7 @@
 			)
 		)
 	)
-	(global_label "COOL_IO19"
+	(global_label "COOL_IO18"
 		(shape bidirectional)
 		(at 138.43 193.04 90)
 		(effects
@@ -6954,7 +6954,7 @@
 			)
 		)
 	)
-	(global_label "HEAT_IO18"
+	(global_label "COOL_IO18"
 		(shape bidirectional)
 		(at 478.79 132.08 0)
 		(effects
@@ -7218,7 +7218,7 @@
 			)
 		)
 	)
-	(global_label "COOL_IO19"
+	(global_label "FAN_IO19"
 		(shape bidirectional)
 		(at 478.79 129.54 0)
 		(effects
@@ -7394,7 +7394,7 @@
 			)
 		)
 	)
-	(global_label "FAN_IO20"
+	(global_label "FAN_IO19"
 		(shape bidirectional)
 		(at 176.53 193.04 90)
 		(effects
