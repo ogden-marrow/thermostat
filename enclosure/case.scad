@@ -1,17 +1,20 @@
-// Rev D body: one printed shell that snaps over the wall plate (plate.scad) and the board screwed to it.
-// Minimal front: display window (optional smoked insert), status-LED light pipe, reset pinhole, sensor grille
-// over the NTC. All dimensions in mm, same frame as plate.scad (z = 0 is the wall).
+// Rev D body (pebble): one printed shell that snaps over the wall plate (plate.scad) and the board screwed to it.
+// Squircle footprint, deep front roundover, and a dead front: the display and status LED shine through a thin
+// skin of white plastic, so the face is blank when they are off. The only hole in the face is the reset pinhole;
+// the NTC breathes through slots in the left and end walls. All dimensions in mm, same frame as plate.scad (z = 0 is the wall).
 
 include <plate.scad>   // plate(), plate_w/h/t, board_gap, snap_*
 include <pcb.scad>     // real board: pcb_outline, pcb_layout_holes, pcb_parts, pcb_led/button/sensor/display (generated)
 
 part = "assembly"; // "body" | "plate" | "closed" | "assembly" | "fit" | "clash_body" | "clash_plate" | "clash_shell"
 
-W = 110; H = 102; R = 14;          // outer footprint; corners echo the plate's
+W = 122; H = 116; sq_n = 4.5;      // outer footprint: superellipse |x/a|^n + |y/b|^n = 1
 wall = 2.0; skin = 2.0;            // side walls, front skin
-rf = 4.0;                          // front edge roundover
-taper = 1.5;                       // side walls lean in by this much from the wall to the front face
-fit_clr = 1.0;                     // plate to body inner wall, each side
+rf = 9.0;                          // front edge roundover
+taper = 3.0;                       // side walls lean in by this much from the wall to the front face
+fit_clr = 1.0;
+snap_clr = 0.3;                    // plate side to collar
+collar_h = plate_t + 3;            // collar height off the wall (covers the snap ribs)                     // plate to body inner wall, each side
 pcb_t = 1.6; screw_d = 2.2;
 pcb_z = plate_t + board_gap;       // PCB underside above the wall
 tallest = max([for (c = pcb_parts) c[5]]);
@@ -19,26 +22,28 @@ inner_z = pcb_z + pcb_t + tallest + 1.0;   // 1 mm over the tallest part (the sc
 D = inner_z + skin;                // overall depth off the wall
 assert(W - 2 * wall >= plate_w + 2 * fit_clr - 0.01 && H - 2 * wall >= plate_h + 2 * fit_clr - 0.01, "plate does not fit the body");
 
-// display window: digit area of the FJ3361AH plus margin; the insert (1 mm smoked acrylic/PETG, optional) sits in a recess
-win_w = 21; win_h = 11; insert_w = 27; insert_h = 17; insert_t = 1.0;
+// dead front: over the digits and the LED the skin thins to `veil` (white PLA/PETG at 0.6 mm passes LED light)
+win_w = 21; win_h = 11; veil = 0.6;
 led_d = 2.4; pin_d = 1.6;          // light pipe bore, reset pinhole (a paperclip)
 
 $fn = 48;
 
 module rr(w, h, r) { offset(r) offset(-r) square([w, h], center = true); }
+module squircle(w, h, n = sq_n, steps = 120) polygon([for (i = [0:steps - 1]) let(a = 360 * i / steps, c = cos(a), s = sin(a))
+  [w / 2 * sign(c) * pow(abs(c), 2 / n), h / 2 * sign(s) * pow(abs(s), 2 / n)]]);
 
 // soft pebble: tapered sides, rounded front edge (stacked hull layers)
 function inset(z) = taper * z / D;
-module slab(z, extra) { translate([0, 0, z]) linear_extrude(0.01) let(i = inset(z) + extra) rr(W - 2 * i, H - 2 * i, R - i); }
+module slab(z, extra) { translate([0, 0, z]) linear_extrude(0.01) offset(-(inset(z) + extra)) squircle(W, H); }
 module shell_solid() {
   hull() {
     slab(0, 0);
-    for (k = [0:6]) let(a = k * 15) slab(D - rf + rf * sin(a), rf * (1 - cos(a)));
+    for (k = [0:15]) let(a = k * 6) slab(D - rf + rf * sin(a), rf * (1 - cos(a)));
   }
 }
 module cavity() {
   hull() {
-    translate([0, 0, -1]) linear_extrude(1.01) rr(W - 2 * wall, H - 2 * wall, R - wall);
+    translate([0, 0, -1]) linear_extrude(1.01) offset(-wall) squircle(W, H);
     slab(inner_z, wall + (inset(D) - inset(inner_z)) + rf / 2);
   }
 }
@@ -63,20 +68,21 @@ module body() {
       // display shroud: a light-tight frame from the skin down to just above the display face
       translate([pcb_display[0], pcb_display[1], dz + 0.4]) linear_extrude(inner_z - dz - 0.4 + 0.01)
         difference() { square([win_w + 4, win_h + 4], center = true); square([win_w, win_h], center = true); }
+      // collar: the squircle is larger than the plate, so a rim inside the back edge hugs the plate's sides and
+      // carries the snap grooves
+      linear_extrude(collar_h) difference() { offset(-wall / 2) squircle(W, H); rr(plate_w + 2 * snap_clr, plate_h + 2 * snap_clr, plate_r + snap_clr); }
       tube(pcb_led, led_d, part_top("D6") + 0.6);
       tube(pcb_button, pin_d, part_top("SW1") + 0.6);
     }
-    // display window + insert recess
-    translate([pcb_display[0], pcb_display[1], inner_z - 1]) linear_extrude(skin + 2) square([win_w, win_h], center = true);
-    translate([pcb_display[0], pcb_display[1], D - insert_t]) linear_extrude(insert_t + 1) rr(insert_w, insert_h, 1.5);
-    translate([pcb_led[0], pcb_led[1], inner_z - 1]) cylinder(d = led_d, h = skin + 2);
+    // dead front: pockets from inside leave a `veil` of skin over the digits and the LED
+    translate([pcb_display[0], pcb_display[1], inner_z - 1]) linear_extrude(D - veil - inner_z + 1) square([win_w, win_h], center = true);
+    translate([pcb_led[0], pcb_led[1], inner_z - 1]) cylinder(d = led_d, h = D - veil - inner_z + 1);
     translate([pcb_button[0], pcb_button[1], inner_z - 1]) cylinder(d = pin_d, h = skin + 2);
-    // sensor grille: five vertical slots in the front over the NTC tongue, plus intake (bottom) and exhaust (top)
-    // slots in the left part of the end walls, so room air rises past the NTC and not past the board
-    for (i = [0:4]) translate([pcb_sensor[0] + 2 + (i - 2) * 3.2, pcb_sensor[1], inner_z - 1])
-      linear_extrude(skin + 2) rr(1.6, 22, 0.7);
-    for (sy = [-1, 1], i = [0:3]) translate([-W / 2 + 12 + i * 5, sy * H / 2, pcb_z + 2])
-      cube([2, 3 * wall, 10], center = true);
+    // sensor breathing: slots in the left wall beside the NTC tongue, plus intake (bottom) and exhaust (top) slots
+    // in the left part of the end walls, so room air rises past the NTC and not past the board. None in the face.
+    for (i = [0:4]) translate([-W / 2, pcb_sensor[1] - 8 + i * 4, pcb_z + 4]) cube([4 * wall + 8, 1.6, 8], center = true);
+    for (sy = [-1, 1], i = [0:3]) translate([-W / 2 + 18 + i * 5, sy * H / 2, pcb_z + 2])
+      cube([1.6, 4 * wall + 6, 8], center = true);
     // snap grooves for the plate ribs
     for (sx = [-1, 1]) translate([sx * plate_w / 2, 0, snap_z]) rotate([90, 0, 0])
       cylinder(r = snap_h + 0.25, h = snap_len + 2, center = true, $fn = 16);

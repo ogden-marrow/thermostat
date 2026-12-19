@@ -9,7 +9,7 @@ python3 hardware/tools/scad_board.py hardware/thermostat.kicad_pcb enclosure/pcb
 for p in clash_body clash_plate clash_shell; do openscad -D "part=\"$p\"" -o /tmp/$p.stl enclosure/case.scad; done
 ```
 
-Each check must render **empty** ("Current top level object is empty"). Last run: 2026-12-19, Rev D layout.
+Each check must render **empty** ("Current top level object is empty"). Last run: 2026-12-19, Rev D layout, pebble body.
 
 | Check | Result |
 |---|---|
