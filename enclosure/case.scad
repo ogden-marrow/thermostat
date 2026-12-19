@@ -58,8 +58,8 @@ module base() {
     for (h = hooks) translate([h[0], h[1], 0]) cube([hook_w, hook_h, 20], center = true);
     // PCB screw holes
     for (p = pcb_holes) translate([p[0], p[1], 0]) cylinder(d = screw_d, h = 20);
-    // bottom-edge vents feed cool air across the sensor tongue
-    translate([pcb_sensor[0], -H/2, depth/4 + back]) rotate([90, 0, 0]) vents(6, 4, 10, 2);
+    // left-wall vents feed room air across the NTC tongue
+    translate([-W/2, pcb_sensor[1], depth/4 + back]) rotate([90, 0, 90]) vents(5, 4, 10, 2);
     // snap-fit recesses for the lid
     for (sx = [-1, 1]) translate([sx * (W/2 - wall/2), 0, depth/2 - 3]) cube([wall + 1, 14, 1.6], center = true);
   }
@@ -76,10 +76,12 @@ module lid() {
       // snap tongues
       for (sx = [-1, 1]) translate([sx * (W/2 - wall - 0.6), 0, -3]) cube([1.2, 13, 7], center = true);
     }
-    translate([pcb_sensor[0], -H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);   // sensor vents, centred on the AHT20
+    translate([-W/2, pcb_sensor[1], 4]) rotate([90, 0, 90]) vents(5, 4, 10, 2);   // sensor vents (left wall), centred on the NTC (RT1)
     translate([30, H/2, 4]) rotate([90, 0, 0]) vents(6, 4, 10, 2);    // exhaust
+    // USB cable notch in the right wall at the lid rim, beside the J2 header (bench flashing with the lid on)
+    translate([W/2 - wall/2, pcb_usb[1], 0]) cube([3 * wall, pcb_usb[3] + 2, 12], center = true);
     translate(pcb_led) cylinder(d = 3, h = 60, center = true);         // LED light pipe, over D6
-    translate(pcb_button) cylinder(d = 2, h = 60, center = true);      // pinhole: commission button SW2
+    translate(pcb_button) cylinder(d = 2, h = 60, center = true);      // pinhole: RESET SW1
   }
 }
 
