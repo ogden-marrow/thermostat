@@ -6,6 +6,8 @@
 include <plate.scad>   // plate(), plate_w/h/t, board_gap, snap_*
 include <pcb.scad>     // real board: pcb_outline, pcb_layout_holes, pcb_parts, pcb_led/button/sensor/display (generated)
 
+finish = "print";  // "print": one printed shell, dead front | "cnc": milled 6061 aluminium (or walnut) unibody
+                   // with a flush frosted-acrylic lens and magnet retention
 part = "assembly"; // "body" | "plate" | "closed" | "assembly" | "fit" | "clash_body" | "clash_plate" | "clash_shell"
 
 W = 122; H = 116; sq_n = 4.5;      // outer footprint: superellipse |x/a|^n + |y/b|^n = 1
@@ -24,6 +26,9 @@ assert(W - 2 * wall >= plate_w + 2 * fit_clr - 0.01 && H - 2 * wall >= plate_h +
 
 // dead front: over the digits and the LED the skin thins to `veil` (white PLA/PETG at 0.6 mm passes LED light)
 win_w = 21; win_h = 11; veil = 0.6;
+lens = [30, 28, 1.0];              // cnc: frosted acrylic lens over display + LED (w, h, thickness), centre below
+lens_c = [pcb_display[0], (pcb_display[1] + pcb_led[1]) / 2 + 1];
+mag = [6.2, 2.2]; mag_pos = [[-40, 43], [40, 43], [-40, -43], [40, -43]];   // 6 x 2 mm N52 discs, body posts + plate
 led_d = 2.4; pin_d = 1.6;          // light pipe bore, reset pinhole (a paperclip)
 
 $fn = 48;
@@ -73,10 +78,20 @@ module body() {
       linear_extrude(collar_h) difference() { offset(-wall / 2) squircle(W, H); rr(plate_w + 2 * snap_clr, plate_h + 2 * snap_clr, plate_r + snap_clr); }
       tube(pcb_led, led_d, part_top("D6") + 0.6);
       tube(pcb_button, pin_d, part_top("SW1") + 0.6);
+      // cnc: four posts milled from the solid reach the plate face and hold magnets
+      if (finish == "cnc") for (m = mag_pos) translate([m[0], m[1], plate_t + 0.3]) cylinder(d = mag[0] + 2.4, h = inner_z - plate_t);
     }
-    // dead front: pockets from inside leave a `veil` of skin over the digits and the LED
-    translate([pcb_display[0], pcb_display[1], inner_z - 1]) linear_extrude(D - veil - inner_z + 1) square([win_w, win_h], center = true);
-    translate([pcb_led[0], pcb_led[1], inner_z - 1]) cylinder(d = led_d, h = D - veil - inner_z + 1);
+    if (finish == "print") {
+      // dead front: pockets from inside leave a `veil` of skin over the digits and the LED
+      translate([pcb_display[0], pcb_display[1], inner_z - 1]) linear_extrude(D - veil - inner_z + 1) square([win_w, win_h], center = true);
+      translate([pcb_led[0], pcb_led[1], inner_z - 1]) cylinder(d = led_d, h = D - veil - inner_z + 1);
+    } else {
+      // metal passes no light: windows through the skin, and a pocket for a flush frosted lens over both
+      translate([pcb_display[0], pcb_display[1], inner_z - 1]) linear_extrude(skin + 2) square([win_w, win_h], center = true);
+      translate([pcb_led[0], pcb_led[1], inner_z - 1]) cylinder(d = led_d, h = skin + 2);
+      translate([lens_c[0], lens_c[1], D - lens[2]]) linear_extrude(lens[2] + 1) rr(lens[0], lens[1], 4);
+      for (m = mag_pos) translate([m[0], m[1], plate_t + 0.3 - 0.01]) cylinder(d = mag[0], h = mag[1]);
+    }
     translate([pcb_button[0], pcb_button[1], inner_z - 1]) cylinder(d = pin_d, h = skin + 2);
     // sensor breathing: slots in the left wall beside the NTC tongue, plus intake (bottom) and exhaust (top) slots
     // in the left part of the end walls, so room air rises past the NTC and not past the board. None in the face.

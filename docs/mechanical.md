@@ -16,3 +16,15 @@ Mounting:
 3. Press the body on until the side ribs click. To remove it, lever at the bottom notch.
 
 The Braeburn 2020NC scan that drove Revs A–C is no longer used and has been removed from the models.
+
+## Premium finish: CNC unibody (`finish = "cnc"`)
+
+`openscad -D 'finish="cnc"' -D 'part="body"' -o body_cnc.stl enclosure/case.scad` gives the same pebble milled from solid.
+
+- **Material:** 6061-T6 aluminium, bead-blasted and anodised (silver or graphite), or walnut. The printed wall plate stays.
+- **Front:** metal and wood pass no light, so the windows go through the skin, with one flush frosted or smoked
+  acrylic lens (30 × 28 × 1 mm, r 4) over the display and LED. A laser-cut lens costs cents.
+- **Retention:** aluminium cannot flex like a snap. Four 6 × 2 mm N52 disc magnets sit in posts milled from the solid. They
+  meet four more magnets in pockets in the plate face at (±40, ±43), clear of the board. Glue them in with the poles checked.
+- **Machining:** 3-axis, from the back plus a front finishing pass for the roundover (or a ball-end 3D pass). The internal
+  posts and shroud need a 3 mm end mill. Inner corners are r ≥ 1.5 mm. **Not quoted yet:** get a JLCCNC quote before ordering.
