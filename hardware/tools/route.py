@@ -141,6 +141,21 @@ def route_once(path, first):
             r = (mm(bb.GetLeft()), mm(bb.GetTop()), mm(bb.GetRight()), mm(bb.GetBottom()))
             maps.stamp([0, 1], rect_dist((r[0] + r[2]) / 2, (r[1] + r[3]) / 2, (r[2] - r[0]) / 2, (r[3] - r[1]) / 2), r, None, None)
 
+    for z in board.Zones():  # board-level rule areas that forbid vias (the NTC tongue)
+        if z.GetIsRuleArea() and z.GetDoNotAllowVias():
+            bb = z.GetBoundingBox()
+            i0, i1 = np.searchsorted(xs, mm(bb.GetLeft()) - R_VIA), np.searchsorted(xs, mm(bb.GetRight()) + R_VIA, "right")
+            j0, j1 = np.searchsorted(ys, mm(bb.GetTop()) - R_VIA), np.searchsorted(ys, mm(bb.GetBottom()) + R_VIA, "right")
+            maps.via[:, j0:j1, i0:i1] = -1
+        if z.GetIsRuleArea() and z.GetDoNotAllowTracks():  # e.g. the field behind the back wordmark
+            bb = z.GetBoundingBox()
+            lyrs = [l for l, lid in ((0, pcbnew.F_Cu), (1, pcbnew.B_Cu)) if z.IsOnLayer(lid)]
+            for arr, r in ((maps.sig, R_SIG), (maps.pow, R_POW)):
+                i0, i1 = np.searchsorted(xs, mm(bb.GetLeft()) - r), np.searchsorted(xs, mm(bb.GetRight()) + r, "right")
+                j0, j1 = np.searchsorted(ys, mm(bb.GetTop()) - r), np.searchsorted(ys, mm(bb.GetBottom()) + r, "right")
+                for l in lyrs:
+                    arr[l, j0:j1, i0:i1] = -1
+
     # board edge: everything outside the outline (incl. the tongue slot) is an obstacle, with edge clearance
     poly = [(OX + x, OY - y) for x, y in OUTLINE]
     X, Y = np.meshgrid(xs, ys)
@@ -159,7 +174,7 @@ def route_once(path, first):
         arr[:, (~inside) | (dedge <= r + extra)] = -1
 
     lib_out = np.zeros(400000, np.int32)
-    pre_cells = preroute_usb(board, maps, netid)
+    pre_cells = {}
     via_at = {(int(round((pcbnew.ToMM(v.GetPosition())[1] - Y0) / G)), int(round((pcbnew.ToMM(v.GetPosition())[0] - X0) / G)))
               for v in pre_vias}
     order = sorted(pads_by_net, key=lambda n: (-first.get(n, 0), n == "GND", n in POWER_NETS, len(pads_by_net[n]), n))
@@ -185,8 +200,10 @@ def route_once(path, first):
         def cells(pad):
             layers, (x0, y0, x1, y1), _ = pad
             m = np.zeros((2, NY, NX), np.uint8)
-            i0, i1 = np.searchsorted(xs, x0 + 0.02), np.searchsorted(xs, x1 - 0.02, "right")
-            j0, j1 = np.searchsorted(ys, y0 + 0.02), np.searchsorted(ys, y1 - 0.02, "right")
+            # land in the central half of the pad: a round TH pad's bounding-box corners are not copper
+            qx, qy = (x1 - x0) / 4, (y1 - y0) / 4
+            i0, i1 = np.searchsorted(xs, x0 + qx), np.searchsorted(xs, x1 - qx, "right")
+            j0, j1 = np.searchsorted(ys, y0 + qy), np.searchsorted(ys, y1 - qy, "right")
             for l in layers:
                 m[l, j0:j1, i0:i1] = 1
             return m
@@ -223,10 +240,13 @@ def route_once(path, first):
             L, J, I = np.unravel_index(cellsp, (2, NY, NX))
             pts = list(zip(L.tolist(), J.tolist(), I.tolist()))
             run = [pts[0]]
+            laid = []
             for p in pts[1:] + [None]:
                 if p is not None and p[0] == run[-1][0]:
                     run.append(p)
                     continue
+                run = smooth(run, pas[run[0][0]])
+                laid += run
                 emit(board, maps, nets_by_name[name], nid, netclass(name), run, width)
                 if p is not None and (run[-1][1], run[-1][2]) in via_at:  # already a via here
                     run = [p]
@@ -244,7 +264,7 @@ def route_once(path, first):
                                (xs[i], ys[j], xs[i], ys[j]), nid, netclass(name))
                     block_vias(maps, xs[i], ys[j])
                     run = [p]
-            for l, j, i in pts:
+            for l, j, i in laid:  # the copper actually laid (smoothed), not the raw A* cells
                 src[l, j, i] = 1
             # refresh passability for this net (its own new copper is fine, but nothing else changed)
     return board, failed
@@ -333,6 +353,67 @@ def preroute_usb(board, maps, netid):
     return out
 
 
+def _ray(a, b):
+    """Cells from a to b (inclusive) along an octilinear line; None if a->b is not octilinear."""
+    dj, di = b[0] - a[0], b[1] - a[1]
+    if dj and di and abs(dj) != abs(di):
+        return None
+    n = max(abs(dj), abs(di))
+    sj, si = (dj > 0) - (dj < 0), (di > 0) - (di < 0)
+    return [(a[0] + k * sj, a[1] + k * si) for k in range(n + 1)]
+
+
+def _octi(a, b):
+    """Two candidate octilinear paths a->b: diagonal then straight, straight then diagonal (lists of cells)."""
+    dj, di = b[0] - a[0], b[1] - a[1]
+    d = min(abs(dj), abs(di))
+    sj, si = (dj > 0) - (dj < 0), (di > 0) - (di < 0)
+    m1 = (a[0] + d * sj, a[1] + d * si)                  # diagonal first
+    m2 = (b[0] - d * sj, b[1] - d * si)                  # straight first
+    out = []
+    for m in (m1, m2):
+        p, q = _ray(a, m), _ray(m, b)
+        if p is not None and q is not None:
+            out.append(p + q[1:])
+    return out
+
+
+def smooth(run, pas_l):
+    """Pull a grid path taut into few 45-degree / orthogonal segments, staying on passable cells (same layer)."""
+    if len(run) < 3:
+        return run
+    l = run[0][0]
+    cells = [(j, i) for _, j, i in run]
+    ok = lambda path: all(pas_l[j, i] for j, i in path)  # noqa: E731
+    out, i = [cells[0]], 0
+    while i < len(cells) - 1:
+        n = len(cells) - 1 - i
+        step = max(1, n // 48)
+        cand = list(range(len(cells) - 1, i, -step))
+        best = None
+        for j in cand:
+            for path in _octi(cells[i], cells[j]):
+                if ok(path):
+                    best = (j, path)
+                    break
+            if best:
+                break
+        if best is None:
+            out.append(cells[i + 1])
+            i += 1
+            continue
+        j, path = best
+        # refine: push further (between j and the next coarser candidate)
+        for jj in range(min(len(cells) - 1, j + step - 1), j, -1):
+            got = next((p for p in _octi(cells[i], cells[jj]) if ok(p)), None)
+            if got:
+                j, path = jj, got
+                break
+        out += path[1:]
+        i = j
+    return [(l, j, i) for j, i in out]
+
+
 def emit(board, maps, net, nid, kind, run, width):
     # compress to corner points
     pts = [run[0]]
@@ -371,6 +452,51 @@ def pour_gnd(board):
         z.SetPadConnection(pcbnew.ZONE_CONNECTION_FULL)  # solid: thermal-via pads and 0402s starve on spokes
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         board.Add(z)
+    pcbnew.ZONE_FILLER(board).Fill(board.Zones())
+    stitch_gnd(board, gnd)
+
+
+STITCH = 5.0   # mm grid of F.Cu<->B.Cu ground stitching vias
+
+
+def _all(dq):  # this pcbnew build's SWIG deque iterator is broken; rotate through it instead
+    out = []
+    for _ in range(dq.size()):
+        it = dq.front(); dq.pop_front(); dq.push_back(it); out.append(it)
+    return out
+
+
+def stitch_gnd(board, gnd):
+    zones = [z for z in board.Zones() if not z.GetIsRuleArea() and z.GetNetCode() == gnd.GetNetCode()]
+    rules = [z for z in board.Zones() if z.GetIsRuleArea() and z.GetDoNotAllowVias()]
+    # no stitching under any part (covers the module's antenna keep-out, which lives in its footprint)
+    boxes = []
+    for fp in board.GetFootprints():
+        bb = fp.GetBoundingBox(False)
+        boxes.append(tuple(pcbnew.ToMM(v) for v in (bb.GetLeft(), bb.GetTop(), bb.GetRight(), bb.GetBottom())))
+    holes = [(pcbnew.ToMM(t.GetPosition().x), pcbnew.ToMM(t.GetPosition().y)) for t in _all(board.Tracks()) if t.GetClass() == "PCB_VIA"]
+    holes += [(pcbnew.ToMM(pd.GetPosition().x), pcbnew.ToMM(pd.GetPosition().y)) for pd in board.GetPads() if pd.HasHole()]
+    r = VIA_D / 2 + 0.35
+    xs = [x for x, _ in OUTLINE]; ys = [y for _, y in OUTLINE]
+    n = 0
+    y = min(ys) + STITCH / 2
+    while y < max(ys):
+        x = min(xs) + STITCH / 2
+        while x < max(xs):
+            pts = [pcbnew.VECTOR2I(pcbnew.FromMM(OX + x + dx), pcbnew.FromMM(OY - y + dy))
+                   for dx, dy in ((0, 0), (r, 0), (-r, 0), (0, r), (0, -r), (.7*r, .7*r), (-.7*r, .7*r), (.7*r, -.7*r), (-.7*r, -.7*r))]
+            ok = all(any(z.HitTestFilledArea(L, p) for z in zones if z.GetLayer() == L) for L in (pcbnew.F_Cu, pcbnew.B_Cu) for p in pts)
+            ok = ok and not any(z.Outline().Contains(pts[0]) for z in rules)
+            px, py = OX + x, OY - y
+            ok = ok and not any(a - 0.6 < px < c + 0.6 and b - 0.6 < py < d + 0.6 for a, b, c, d in boxes)
+            ok = ok and all((OX + x - hx) ** 2 + (OY - y - hy) ** 2 > 2.0 ** 2 for hx, hy in holes)
+            if ok:
+                v = pcbnew.PCB_VIA(board)
+                v.SetPosition(pts[0]); v.SetWidth(pcbnew.FromMM(VIA_D)); v.SetDrill(pcbnew.FromMM(VIA_DRILL))
+                v.SetNet(gnd); board.Add(v); n += 1
+            x += STITCH
+        y += STITCH
+    print("stitching vias:", n)
     pcbnew.ZONE_FILLER(board).Fill(board.Zones())
 
 
