@@ -62,3 +62,19 @@ before paying**: JLC's footprint zero orientation differs from KiCad's for some 
 C1 is C42371894, a 100 µF 50 V 8 × 8 mm through-hole polymer can (Rev A's SMD can was an extended part). At 8 mm it is no taller than
 Rev A's C2980173 (8.0 mm with tolerance), so the lid clearance from the fit test still holds.
 The bulk rail peaks at most 48 V in `sim/spice/supply.cir` (SMBJ48CA standoff check), under the 50 V rating.
+
+### Rev B engineering pass (2026-12-18)
+- **Module:** U1 is the ESP32-C6-WROOM-1 (18 × 25.5 mm, castellated), on the axis with its antenna flush with the top edge.
+  The support column moved to x = −18.
+- **Fiducials:** FID1–3 at three corners, asymmetric so the board can't be loaded rotated. Order with tooling holes "Added by
+  Customer" and no rails.
+- **Test points** (TP1–5, 1.5 mm pads, labelled on silk):
+  - bottom edge: 3V3, GND, VIN (buck input), EN
+  - by the divider: NTC
+- **Ground:**
+  - GND pour on both layers.
+  - Stitching vias on a 5 mm grid wherever both pours are solid and no part sits (~125 vias).
+- **Silk:**
+  - Every part keeps its outline and pin-1 mark.
+  - Block labels: SWITCHES, 24VAC IN, BUCK 3V3, MCU, NTC, USB, TEST.
+- **Finish:** green mask, white silk, ENIG.
