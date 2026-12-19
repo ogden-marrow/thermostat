@@ -13,7 +13,7 @@ that more people can use it… a cleaner and cooler case design", and add a temp
 | Rh / Rc | Separate pins | Separate terminals, joined by **JP1** (solder jumper, bridged as made). Cut JP1 only for a two-transformer system |
 | O / B (heat pump) | Pins, no-connect | Dropped. The controller never drove them |
 | Display | none | **DS1** FJ3361AH (C10702), 0.36" 3-digit red, common cathode, owner-soldered; multiplexed directly from the C6 |
-| Case | Base + lid that clip onto the Braeburn plate, 120 × 92 × 30 mm | One snap-on body over the plate, **110 × 102 × 26.6 mm**, tapered sides, 4 mm front roundover |
+| Case | Base + lid that clip onto the Braeburn plate, 120 × 92 × 30 mm | One snap-on body over the plate, **122 × 116 × 26.6 mm** pebble, dead front, 9 mm front roundover |
 | Mounting holes | (−30, −33), (30, −33), (−30, 28), (14, 28): placed to clear the Braeburn hooks | **(±44, ±33)**: one rectangle, 6 mm in from the corners; the plate bosses are generated from the layout |
 | Fit jig | Needed for the Braeburn sockets | Deleted (no third-party geometry left) |
 
@@ -58,14 +58,21 @@ The plate is 104 × 96 × 3 mm, printed, with:
 
 ## Case
 
-The front is minimal. There is a display window, and an optional 27 × 17 × 1 mm smoked acrylic or PETG insert can sit in a recess
-over it. A shroud runs from the skin down to the display face, so the digits read crisp and no light bleeds out. The front also
-has a 2.4 mm LED light pipe, a 1.6 mm reset pinhole and a five-slot sensor grille over the NTC. Intake slots in the bottom wall
-and exhaust slots in the top wall, both on the left, give a chimney past the NTC that does not pass the board.
+The body is a soft pebble: a superellipse footprint (122 × 116 mm, n 4.5), sides that taper 3 mm and a 9 mm front roundover.
+It has a **dead front**, like tado's and Nest E's: over the display and the status LED the skin thins to 0.6 mm, so the digits
+and LED shine through white plastic and the face is blank when they are off. A shroud from the skin to the display face keeps
+light from bleeding. The only hole in the face is the 1.6 mm reset pinhole. The NTC breathes through five slots in the left wall
+beside its tongue, with intake slots in the bottom wall and exhaust slots in the top wall on the left, a chimney that does not
+pass the board.
+
+The footprint is larger than the plate, so an inner collar along the back edge hugs the plate's sides (0.3 mm clearance) and
+carries the snap grooves.
+
+**Print:** face down, white PLA or PETG, no supports for the face. The 0.6 mm veil is the first layers; print a test coupon to
+check the digits read through your filament, and thin `veil` to 0.4 mm if they are dim.
 
 The depth comes from the tallest part. The push-in terminal is taken as 12 mm with its levers, so the body is 26.6 mm off the
-wall, 3.4 mm less than Rev C's 30 mm. References used: low, rounded square wall controls (Ecobee/Nest-style pebble), a single display window, no
-visible fasteners.
+wall, 3.4 mm less than Rev C's 30 mm.
 
 ## Self-critique rounds
 
