@@ -14,54 +14,51 @@ OX, OY = 150.0, 100.0
 FPDIR = "/usr/share/kicad/footprints"
 PRJ_FP = __file__.rsplit("/tools/", 1)[0] + "/thermostat.pretty"
 
-PIN_PITCH, PIN_ROW_X, PIN_ROW_Y = 5.08, -5.0, -16.5
-# P1..P8 = Rh Rc Y1 G W1 | (W2 slot empty) | O B C  -> positions 0..4, 6, 7, 8
-PIN_SLOT = {"P1": 0, "P2": 1, "P3": 2, "P4": 3, "P5": 4, "P6": 6, "P7": 7, "P8": 8}
-HOLES = [(-30, -33), (30, -33), (-30, 28), (14, 28)]
+HOLES = [(-44, -33), (44, -33), (-44, 33), (44, 33)]   # one rectangle, 6 mm in from the corners; the plate bosses follow
 # three global fiducials (JLC: needed for "tooling holes added by customer", no rails/panel fee); asymmetric so the
 # board cannot be loaded rotated
 # test points (board-only pads, probe with a 1.5 mm tip): rail, ground, buck input, enable, NTC
-TESTPOINTS = [("TP1", "+3V3", 10.0, -30.0), ("TP2", "GND", 14.0, -30.0), ("TP3", "VIN_BUCK", 18.0, -30.0),
-              ("TP4", "ESP_EN", 22.0, -30.0), ("TP5", "NTC_ADC", -26.0, 20.0)]
-FIDUCIALS = [(-44.0, -32.0), (44.0, -32.0), (-44.0, 32.0)]
+TESTPOINTS = [("TP1", "+3V3", 14.0, -30.0), ("TP2", "GND", 18.0, -30.0), ("TP3", "VIN_BUCK", 22.0, -30.0),
+              ("TP4", "ESP_EN", 26.0, -30.0), ("TP5", "NTC_ADC", -26.0, 20.0)]
+FIDUCIALS = [(-47.0, -22.0), (47.0, -14.0), (-34.0, 34.0)]
 BOARD_W, BOARD_H = 100.0, 74.0   # <= 100 x 100 mm: JLC prototype price tier
 CORNER_R = 3.0                   # rounded outer corners
 
-# Rev B (#106). Zones, left to right: NTC tongue on the left edge | switch columns on a 10 mm grid over their plate pins |
-# 24 VAC + buck block (bottom right) | module (top right, antenna in the corner). LED and RESET sit on the centre line,
-# under the lid's light pipe and pinhole. ref: (x, y, rotation deg)
+# Rev D. Zones: field terminals along the bottom edge (wire entry facing the edge) with a switch column above each
+# terminal | display in the centre, away from the NTC tongue on the left edge | 24 VAC + buck block (right) | module on
+# the top axis, antenna flush with the top edge. ref: (x, y, rotation deg)
+TERM_Y = -26.4                                      # J1 pin-1 row; even pins sit 5 mm lower (staggered)
+TERM_X = -36.0                                      # pin-1 x; 3.5 mm pitch
+TERM_NAMES = ["W", "Y", "G", "Rh", "Rc", "C"]       # J1 pins 1..6, push-in, wire entry 45 deg toward the bottom edge
 PLACE = {
-    # switch columns on the pin-row axis (x = -15, -5, +5): resistor / PhotoMOS / TVS, outputs toward the pins
-    "R13": (-15.0, 5.0, -90), "R14": (-5.0, 5.0, -90), "R12": (5.0, 5.0, -90),   # GPIO pad up, LED pad down
-    "K2": (-15.0, -1.0, -90), "K3": (-5.0, -1.0, -90), "K1": (5.0, -1.0, -90),
-    "D8": (-15.0, -10.0, 0), "D9": (-5.0, -10.0, 0), "D7": (5.0, -10.0, 0),
-    # power block in line with the switch rows, right of them (x = 16 ... 47):
-    #   y = +5   buck small parts on a 2 mm pitch, output caps
-    #   y = -1   buck: C2, U2, D5, L1          (the PhotoMOS row)
-    #   y = -10  24 VAC input: D1, D2, C1      (the TVS row)
-    #   y = -19  R16, just under the plate-pin row it is fed from
+    "J1": (TERM_X, TERM_Y, 0),
+    "JP1": (-23.75, -15.5, 0),                     # Rh-Rc bridge (cut for two-transformer systems)
+    # switch columns right of the terminal: TVS (y -29) / PhotoMOS (y -20) / GPIO resistor (y -13)
+    "D7": (-13.0, -29.0, 90), "D8": (-6.0, -29.0, 90), "D9": (1.0, -29.0, 90),
+    "K1": (-13.0, -20.0, -90), "K2": (-6.0, -20.0, -90), "K3": (1.0, -20.0, -90),
+    "R12": (-13.0, -13.0, -90), "R13": (-6.0, -13.0, -90), "R14": (1.0, -13.0, -90),
+    # display on the axis between the module and the switches; segment resistors in a column on its right
+    "DS1": (0.0, 2.0, 0),
+    "R17": (13.0, 9.0, 0), "R18": (13.0, 7.0, 0), "R19": (13.0, 5.0, 0), "R20": (13.0, 3.0, 0),
+    "R21": (13.0, 1.0, 0), "R22": (13.0, -1.0, 0), "R23": (13.0, -3.0, 0), "R24": (13.0, -5.0, 0),
+    # status LED under the front light pipe (axis), RESET under the pinhole
+    "D6": (6.0, -9.0, 0), "R9": (9.0, -9.0, 0), "SW1": (8.0, -17.0, 0),
+    # power block (x = 16 ... 47): buck small parts / buck / 24 VAC input; R16 fed from Rc
     "R1": (16.0, 5.0, 90), "R3": (18.0, 5.0, 90), "R2": (20.0, 5.0, 90), "C3": (22.0, 5.0, 90),
     "R4": (24.0, 5.0, 90), "C4": (26.0, 5.0, 90), "C5": (28.0, 5.0, 90),
     "C6": (36.0, 5.0, 90), "C7": (39.0, 5.0, 90),
     "C2": (16.0, -1.0, 90), "U2": (22.0, -1.0, 0), "D5": (29.0, -1.0, 90), "L1": (36.5, -1.0, 0),
     "D1": (18.0, -10.0, 0), "D2": (27.5, -10.0, 180), "C1": (37.0, -10.0, 0),
-    "R16": (22.0, -19.0, 0),
-    # WROOM module on the axis, antenna flush with the top edge (25.5 mm tall: centre 37 - 12.75);
-    # its support parts in one column to its left (x = -18, clear of the 18 mm module body)
+    "R16": (13.0, -24.0, 0),
     "U1": (-5.0, 24.25, 0),
     "C8": (-18.0, 28.5, 0), "C9": (-18.0, 26.5, 0), "R7": (-18.0, 24.5, 0), "C10": (-18.0, 22.5, 0),
     "R8": (-18.0, 20.5, 0), "R15": (-18.0, 18.5, 0),
-    # USB header on the right edge, level with the module; OR-ing diode beside it
-    "J2": (46.5, 29.0, 0), "D3": (42.0, 24.0, 90),
-    # axis: status LED under the light pipe (below the pin row, so the module's control lines run straight down), RESET
-    "D6": (-5.0, -24.0, 0), "R9": (-1.5, -24.0, 0), "SW1": (-5.0, -30.0, 0),
-    # NTC on the left-edge tongue, level with the module so its run is a straight line; divider + filter by the bridge
+    "J2": (46.5, 24.0, 0), "D3": (42.0, 19.0, 90),
     "RT1": (-46.27, 18.0, 0), "R10": (-36.0, 22.0, 90), "C11": (-34.0, 22.0, 90),
 }
 SMD_SILK_OFF = False  # every part keeps its outline and pin-1 mark (engineering look; edge-crossing silk is trimmed)
 
-# O and B are unused here but the plate may still carry 24 VAC on them (heat-pump wiring), so they count as VAC.
-VAC_NETS = {"RH", "RC", "Y1", "W1", "G_FAN", "VAC_C", "VAC_RC_F", "unconnected-(P6-Pin_1-Pad1)", "unconnected-(P7-Pin_1-Pad1)"}
+VAC_NETS = {"RH", "RC", "Y1", "W1", "G_FAN", "VAC_C", "VAC_RC_F"}
 POWER_NETS = {"GND", "+3V3", "VIN_BUCK", "BUCK_SW"}
 
 # NTC tongue (left edge): x from the edge to TX, y in [TY0, TY1]; slots of width SLOT above, below and on its right.
@@ -175,7 +172,7 @@ def main(netlist, out):
         board.Add(ni)
         nets[name] = ni
 
-    missing = [r for r in comps if r not in PLACE and r not in PIN_SLOT]
+    missing = [r for r in comps if r not in PLACE]
     if missing:
         sys.exit(f"no placement for {missing}")
     for ref, (fpid, val, ts, fields) in comps.items():
@@ -194,10 +191,7 @@ def main(netlist, out):
             fp.SetDNP(True)
             fp.SetExcludedFromPosFiles(True)
         board.Add(fp)
-        if ref in PIN_SLOT:
-            x, y, rot = PIN_ROW_X + (PIN_SLOT[ref] - 4) * PIN_PITCH, PIN_ROW_Y, 0
-        else:
-            x, y, rot = PLACE[ref]
+        x, y, rot = PLACE[ref]
         fp.SetPosition(P(x, y))
         fp.SetOrientationDegrees(rot)
         for pad in fp.Pads():
@@ -213,8 +207,8 @@ def main(netlist, out):
         else:
             drop_edge_silk(fp)
 
-    # silkscreen: one typeface (KiCad stroke), back side only. Terminal names under the pins (the side you see when
-    # plugging in) and the wordmark. The top carries no text: only the TH outlines the owner solders against.
+    # silkscreen: one typeface (KiCad stroke). Terminal names on top, above each screw (seen while wiring);
+    # wordmark on the back.
     def text(s, x, y, size, layer, mirror, thick=None):
         tx = pcbnew.PCB_TEXT(board)
         tx.SetText(s)
@@ -224,11 +218,13 @@ def main(netlist, out):
         tx.SetTextThickness(pcbnew.FromMM(thick or size * 0.15))
         tx.SetPosition(P(x, y))
         board.Add(tx)
-    for slot, name in enumerate(["Rh", "Rc", "Y1", "G", "W1", "", "O", "B", "C"]):
-        if name:
-            text(name, PIN_ROW_X + (slot - 4) * PIN_PITCH, PIN_ROW_Y - 3.2, 1.2, pcbnew.B_SilkS, True)
-    text("thermostat", -5.0, 12.0, 4.0, pcbnew.B_SilkS, True, 0.5)
-    text("REV B  ·  MATTER  ·  24 VAC", -5.0, 6.5, 1.2, pcbnew.B_SilkS, True)
+    # wiring legend (standard thermostat-wire colours), read while the board is in hand at the wall
+    for k, line in enumerate(["W = white: heat", "Y = yellow: cool", "G = green: fan", "Rh, Rc = red: 24 V", "C = blue: common"]):
+        text(line, -37.0, 0.5 - 3.0 * k, 1.6, pcbnew.F_SilkS, False, 0.25)
+    for i, name in enumerate(TERM_NAMES):
+        text(name, TERM_X + 3.5 * i, TERM_Y + (4.4 if i % 2 == 0 else 7.0), 1.8, pcbnew.F_SilkS, False, 0.3)  # two rows: 3.5 mm pitch
+    text("thermostat", 0.0, 2.6, 4.0, pcbnew.B_SilkS, True, 0.5)
+    text("REV D  ·  MATTER  ·  24 VAC", 0.0, -0.9, 1.2, pcbnew.B_SilkS, True)
 
     for i, (x, y) in enumerate(HOLES, 1):
         h = pcbnew.FootprintLoad(f"{FPDIR}/MountingHole.pretty", "MountingHole_2.2mm_M2")
@@ -266,24 +262,9 @@ def main(netlist, out):
              x, y - 2.0, 0.9, pcbnew.F_SilkS, False)
 
     # top silk: functional block labels
-    for s_, x, y in [("SWITCHES", -5.0, -13.6), ("24VAC IN", 33.0, -23.0), ("BUCK 3V3", 27.5, 9.0),
-                     ("MCU", 7.5, 35.0), ("NTC", -36.0, 27.0), ("USB", 46.5, 35.0), ("TEST", 16.0, -34.0)]:
+    for s_, x, y in [("SWITCHES", -6.0, -8.2), ("24VAC IN", 36.0, -20.0), ("BUCK 3V3", 27.5, 9.0),
+                     ("MCU", 7.5, 35.0), ("NTC", -36.0, 27.0), ("USB", 46.5, 35.0), ("TEST", 20.0, -34.0)]:
         text(s_, x, y, 1.2, pcbnew.F_SilkS, False)
-
-    # clean field behind the back wordmark: no B.Cu tracks or vias (pour only)
-    kw = pcbnew.ZONE(board)
-    kw.SetIsRuleArea(True)
-    kw.SetDoNotAllowZoneFills(False)
-    kw.SetDoNotAllowTracks(True)
-    kw.SetDoNotAllowVias(True)
-    kw.SetDoNotAllowPads(False)
-    kw.SetDoNotAllowFootprints(False)
-    kw.SetLayer(pcbnew.B_Cu)
-    o = kw.Outline()
-    o.NewOutline()
-    for x, y in [(-20.5, 4.5), (10.5, 4.5), (10.5, 15.5), (-20.5, 15.5)]:
-        o.Append(P(x, y))
-    board.Add(kw)
 
     # no copper pour on the NTC tongue or its bridge: keeps it at air temperature, not board temperature
     ka = pcbnew.ZONE(board)

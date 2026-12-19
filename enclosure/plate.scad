@@ -1,24 +1,50 @@
-// Braeburn 2020NC wall plate, from docs/mechanical.md (iPhone scan, +-1-2%).
+// Rev D wall plate (printed). Screws to the wall through long slots, so it lines up with whatever is there:
+// the old thermostat's anchors, a single-gang box (83.3 mm screw pitch, vertical), or fresh anchors anywhere
+// along the slots. The board screws onto its four bosses; the body snaps over it.
 // Frame: x right, y up, looking at the wall; origin = plate centre; z = 0 is the wall, +z out of the wall.
-plate_w = 116.8; plate_h = 81.5; plate_t = 10;          // outline, proud of wall
-plate_hooks = [[-47.2, 33.2, 16.5], [31.6, 36.3, 17.8], [-43.7, -32.7, 16.5], [43.4, -33.4, 16.5]]; // x, y, top z (BL/BR height assumed = TL)
-plate_hook_w = 11; plate_hook_h = 8;                     // footprint
-tb_top = 23;                                             // terminal block top, from wall
-tb_pitch = 5.08;
-tb_y_extent = 10;                                        // ASSUMED block depth in y (not measured)
-tb_blocks = [[-15.7, -13.7, 5], [10.4, -14.5, 3]];       // centre x, centre y, positions
-sock_y = -16.5; row_x = -5.0; sock_n = 9;                // socket row; position 6 (index 5) = empty W2 slot
-sock_d = 1.6; sock_depth = 6;                            // ASSUMED socket hole
-function sock_x(i) = row_x + (i - (sock_n - 1) / 2) * tb_pitch;
 
-module plate() {
+plate_w = 104; plate_h = 96; plate_t = 3; plate_r = 10;
+board_gap = 7;                         // plate face to PCB underside: room for the wires to run behind the board
+boss_d = 6; boss_pilot = 1.8;          // M2 self-tapping screws (2.2 mm PCB holes)
+
+// Screw slots, [x0, y0, x1, y1] centre-line ends. #6/#8 wood or drywall-anchor screws (shank <= 4.2 mm, head <= 8.5).
+slot_w = 4.5; slot_head = 9; slot_head_depth = 1.2;  // shallow counterbore so pan heads sit low
+plate_slots = [
+  [0, 29, 0, 42.5], [0, -29, 0, -42.5],              // vertical: single-gang box (+-41.65) and most old plates
+  [26, 0, 46, 0], [-26, 0, -46, 0],                   // horizontal: anchors 52 ... 92 mm apart
+];
+// Wire pass-through behind the board (the wires then run down behind the board, round its bottom edge and up into
+// the terminals, which face the bottom edge).
+wire_hole = [0, -3, 36, 34];           // centre x, y, w, h
+
+// Strain relief: a zip-tie post below the board's bottom-left edge, under the push-in terminal. The bundle comes out of the
+// wall hole, runs down behind the board, is tied here, then fans out up into the terminal (wires enter at 45 degrees).
+tie_pos = [-27, -42.5]; tie_post = [5, 6, 5]; tie_tunnel = [7, 3.2, 1.6];   // post x, y, height; tunnel for a 2.5 mm tie
+
+// Snap: a rib on each side edge of the plate catches a groove inside the body's side walls.
+snap_len = 30; snap_h = 1.4; snap_z = 1.5;
+
+module _slot(s, w, h) {
+  hull() for (e = [[s[0], s[1]], [s[2], s[3]]]) translate([e[0], e[1], 0]) cylinder(d = w, h = h, $fn = 32);
+}
+
+module plate(holes = [[-44, -33], [-44, 33], [44, -33], [44, 33]]) {
   difference() {
     union() {
-      translate([0, 0, plate_t / 2]) cube([plate_w, plate_h, plate_t], center = true);
-      for (h = plate_hooks) translate([h[0], h[1], h[2] / 2]) cube([plate_hook_w, plate_hook_h, h[2]], center = true);
-      for (b = tb_blocks) translate([b[0], b[1], tb_top / 2]) cube([b[2] * tb_pitch, tb_y_extent, tb_top], center = true);
+      linear_extrude(plate_t) offset(plate_r) offset(-plate_r) square([plate_w, plate_h], center = true);
+      for (h = holes) translate([h[0], h[1], 0]) cylinder(d = boss_d, h = plate_t + board_gap, $fn = 32);
+      for (sx = [-1, 1]) translate([sx * plate_w / 2, 0, snap_z]) rotate([90, 0, 0])
+        cylinder(r = snap_h, h = snap_len, center = true, $fn = 16);
+      translate([tie_pos[0], tie_pos[1], plate_t + tie_post[2] / 2]) cube(tie_post, center = true);
     }
-    for (i = [0:sock_n-1]) translate([sock_x(i), sock_y, tb_top - sock_depth]) cylinder(d = sock_d, h = sock_depth + 1, $fn = 24);
+    translate([tie_pos[0], tie_pos[1], plate_t + tie_post[2] / 2 - 0.5]) cube(tie_tunnel, center = true);
+    for (s = plate_slots) {
+      translate([0, 0, -1]) _slot(s, slot_w, plate_t + 2);
+      translate([0, 0, plate_t - slot_head_depth]) _slot(s, slot_head, slot_head_depth + 1);
+    }
+    translate([wire_hole[0], wire_hole[1], -1]) linear_extrude(plate_t + 2)
+      offset(4) offset(-4) square([wire_hole[2], wire_hole[3]], center = true);
+    for (h = holes) translate([h[0], h[1], plate_t]) cylinder(d = boss_pilot, h = board_gap + 1, $fn = 16);
   }
 }
 if (is_undef(plate_no_render) && (is_undef(part) || part == "plate")) plate();

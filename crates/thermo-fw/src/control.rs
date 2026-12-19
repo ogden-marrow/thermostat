@@ -55,6 +55,11 @@ impl<S: Sensor, P: Pins, W: Watchdog> ControlTask<S, P, W> {
         &self.ctl
     }
 
+    /// Latest good sensor reading, if any (it may be stale: compare `at_s`).
+    pub fn last_reading(&self) -> Option<Reading> {
+        self.last
+    }
+
     /// One tick: sample, decide, drive the pins, then feed the watchdog.
     pub fn tick(&mut self, now_s: u64) -> Outputs {
         if let Some(temp_c) = self.sensor.read_c(now_s) {

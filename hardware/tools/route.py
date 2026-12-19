@@ -175,7 +175,6 @@ def route_once(path, first):
 
     lib_out = np.zeros(400000, np.int32)
     pre_cells = {}
-    bus_done = preroute_bus(board, maps, netid)
     via_at = {(int(round((pcbnew.ToMM(v.GetPosition())[1] - Y0) / G)), int(round((pcbnew.ToMM(v.GetPosition())[0] - X0) / G)))
               for v in pre_vias}
     order = sorted(pads_by_net, key=lambda n: (-first.get(n, 0), n == "GND", n in POWER_NETS, len(pads_by_net[n]), n))
@@ -183,7 +182,7 @@ def route_once(path, first):
     nets_by_name = board.GetNetsByName()
     for name in order:
         pads = pads_by_net[name]
-        if len(pads) < 2 or name in bus_done:
+        if len(pads) < 2:
             continue
         nid = netid[name]
         wide = name in POWER_NETS or name in VAC_NETS
@@ -299,46 +298,6 @@ USB_FANOUT = {
 
 
 pre_vias = []
-
-# Switch control bus (board mm, y up). Module pads 16/17/18 (IO18/19/20) leave the module's right edge and run as a
-# nested, evenly spaced (0.8 mm) bus down to the R13/R14/R12 columns: no crossings, 45-degree chamfered corners.
-BUS = {
-    "COOL_IO18": [(3.75, 14.27), (5.6, 14.27), (5.6, 10.4), (-15.0, 10.4), (-15.0, 5.51)],
-    "FAN_IO19":  [(3.75, 15.54), (6.4, 15.54), (6.4, 9.6), (-5.0, 9.6), (-5.0, 5.51)],
-    "HEAT_IO20": [(3.75, 16.81), (7.2, 16.81), (7.2, 8.8), (5.0, 8.8), (5.0, 5.51)],
-}
-CHAMFER = 0.4
-
-
-def _chamfer(pts, c):
-    out = [pts[0]]
-    for a, b, d in zip(pts, pts[1:], pts[2:]):
-        u = np.subtract(b, a); u = u / np.linalg.norm(u)
-        v = np.subtract(d, b); v = v / np.linalg.norm(v)
-        out += [tuple(np.subtract(b, u * c)), tuple(np.add(b, v * c))]
-    return out + [pts[-1]]
-
-
-def preroute_bus(board, maps, netid):
-    nets = board.GetNetsByName()
-    done = set()
-    for name, pts in BUS.items():
-        if name not in netid:
-            continue
-        P = [(float(OX + x), float(OY - y)) for x, y in _chamfer(pts, CHAMFER)]
-        for (ax, ay), (bx, by) in zip(P, P[1:]):
-            t = pcbnew.PCB_TRACK(board)
-            t.SetStart(pcbnew.VECTOR2I(pcbnew.FromMM(ax), pcbnew.FromMM(ay)))
-            t.SetEnd(pcbnew.VECTOR2I(pcbnew.FromMM(bx), pcbnew.FromMM(by)))
-            t.SetWidth(pcbnew.FromMM(W_SIG))
-            t.SetLayer(pcbnew.F_Cu)
-            t.SetNet(nets[name])
-            board.Add(t)
-            maps.stamp([0], seg_dist(ax, ay, bx, by, W_SIG / 2), (min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)),
-                       netid[name], "lv")
-        done.add(name)
-    return done
-
 
 def preroute_usb(board, maps, netid):
     fp = board.FindFootprintByReference("J2")

@@ -362,14 +362,6 @@
         "pattern": "Y1"
       },
       {
-        "netclass": "VAC",
-        "pattern": "unconnected-(P6-Pin_1-Pad1)"
-      },
-      {
-        "netclass": "VAC",
-        "pattern": "unconnected-(P7-Pin_1-Pad1)"
-      },
-      {
         "netclass": "Power",
         "pattern": "+3V3"
       },
