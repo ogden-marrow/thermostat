@@ -7,7 +7,7 @@ Update at each milestone and post the delta on #7.
 
 Rev D supersedes Rev C (do not pay the Rev C cart). The JLC lines are unchanged except 8 more 1 k resistors on the existing Basic line,
 so the JLC quote estimate stays **≈ $60.6 for 2 boards** (Economic, green, ENIG, standard build time, tooling holes added by customer).
-Per board: **+$0.01 at JLC, +$0.58 owner-soldered parts** (display + 2 terminals − 8 pins), printed parts 70.7 cm³ (+8.7 cm³).
+Per board: **+$0.01 at JLC, +$0.60 owner-soldered parts** (display + push-in terminal − 8 pins), printed parts 73.4 cm³ (+11.4 cm³).
 Details: [design-review-revd.md](design-review-revd.md#cost-delta-per-board).
 
 ## Rev B: 2 assembled boards (#106, updated 2026-12-18 after the first real quote)

@@ -17,6 +17,10 @@ plate_slots = [
 // the terminals, which face the bottom edge).
 wire_hole = [0, -3, 36, 34];           // centre x, y, w, h
 
+// Strain relief: a zip-tie post below the board's bottom-left edge, under the push-in terminal. The bundle comes out of the
+// wall hole, runs down behind the board, is tied here, then fans out up into the terminal (wires enter at 45 degrees).
+tie_pos = [-27, -42.5]; tie_post = [5, 6, 5]; tie_tunnel = [7, 3.2, 1.6];   // post x, y, height; tunnel for a 2.5 mm tie
+
 // Snap: a rib on each side edge of the plate catches a groove inside the body's side walls.
 snap_len = 30; snap_h = 1.4; snap_z = 1.5;
 
@@ -24,14 +28,16 @@ module _slot(s, w, h) {
   hull() for (e = [[s[0], s[1]], [s[2], s[3]]]) translate([e[0], e[1], 0]) cylinder(d = w, h = h, $fn = 32);
 }
 
-module plate(holes = [[-30, -33], [-30, 28], [14, 28], [30, -33]]) {
+module plate(holes = [[-44, -33], [-44, 33], [44, -33], [44, 33]]) {
   difference() {
     union() {
       linear_extrude(plate_t) offset(plate_r) offset(-plate_r) square([plate_w, plate_h], center = true);
       for (h = holes) translate([h[0], h[1], 0]) cylinder(d = boss_d, h = plate_t + board_gap, $fn = 32);
       for (sx = [-1, 1]) translate([sx * plate_w / 2, 0, snap_z]) rotate([90, 0, 0])
         cylinder(r = snap_h, h = snap_len, center = true, $fn = 16);
+      translate([tie_pos[0], tie_pos[1], plate_t + tie_post[2] / 2]) cube(tie_post, center = true);
     }
+    translate([tie_pos[0], tie_pos[1], plate_t + tie_post[2] / 2 - 0.5]) cube(tie_tunnel, center = true);
     for (s = plate_slots) {
       translate([0, 0, -1]) _slot(s, slot_w, plate_t + 2);
       translate([0, 0, plate_t - slot_head_depth]) _slot(s, slot_head, slot_head_depth + 1);

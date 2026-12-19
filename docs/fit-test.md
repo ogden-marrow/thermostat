@@ -13,8 +13,8 @@ Each check must render **empty** ("Current top level object is empty"). Last run
 
 | Check | Result |
 |---|---|
-| `clash_body`: body ∩ board | empty. The tallest parts are the J1/J3 terminals at 10 mm (top z = 21.6); the skin's inner face is at z = 22.6 |
-| `clash_plate`: plate ∩ board | empty. The bosses end at z = 10, where the board's underside starts |
+| `clash_body`: body ∩ board | empty. The tallest part is the J1 push-in terminal, taken as 12 mm (top z = 23.6); the skin's inner face is at z = 24.6 |
+| `clash_plate`: plate ∩ board | empty. The bosses end at z = 10, where the board's underside starts; the tie post sits below the board edge |
 | `clash_shell`: body ∩ plate (snap ribs excluded) | empty, 1 mm clearance all round. The ribs engage the body's grooves by 0.4 mm |
 | Board holes vs plate bosses | `plate()` takes `pcb_layout_holes`, so they cannot drift apart |
 

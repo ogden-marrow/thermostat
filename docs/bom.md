@@ -27,14 +27,14 @@ SMD parts ≈ $8.6/board.
 ## Through-hole: owner-soldered, DNP for JLC
 | Part | LCSC | Qty | $/ea | Notes |
 |---|---|---|---|---|
-| J1, J3 screw terminals KF301-5.0-3P (Rh Rc C / W Y G) | C474882 | 2 | 0.14 | 5.0 mm pitch, 14–22 AWG, wire entry toward the bottom edge (Rev D) |
+| J1 push-in terminal MX250A-3.50-6P (W Y G Rh Rc C) | C55238956 | 1 | 0.30 | Tool-free, lever release, 3.5 mm staggered, 16–22 AWG, 45° entry toward the bottom edge (Rev D) |
 | DS1 3-digit 0.36" 7-segment, red, common cathode (FJ3361AH) | C10702 | 1 | 0.54 | Driven directly from the C6 through R17–R24 (1 k, on the SMD 1 k line) |
 | C1 100 µF 50 V polymer, 8 × 8 mm radial, 3.5 mm pitch | C42371894 | 1 | 0.23 | 8 mm tall: same lid clearance as Rev A's SMD can |
 | R16 4.7 Ω 2 W fusible, axial, 15.24 mm | C601858 | 1 | 0.05 | Inrush/fault limiter in the Rc feed; flameproof |
 | J2 1 × 4 pin header, 2.54 mm | C2691448 | 1 | 0.03 | VBUS, D−, D+, GND (bench flashing). Optional: solder a cut USB cable instead |
 | RT1 NTC 10k B3950, MF52A bead | C13879 | 1 | 0.05 | Room temperature, IO2. No basic SMD NTC exists |
 
-Through-hole parts ≈ $1.18/board (Rev D: +$0.58 for the display and terminals, minus the 8 plate pins).
+Through-hole parts ≈ $1.20/board (Rev D: +$0.60 for the display and terminal, minus the 8 plate pins).
 
 ## Open
 - R16 (C601858) pulse rating vs. the inrush in `sim/spice/supply.cir` not checked against a datasheet.

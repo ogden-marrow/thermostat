@@ -11,7 +11,7 @@ electrically checked, not yet pretty. Tidying it into wired blocks is cosmetic a
 
 | Block | Parts | Notes |
 |---|---|---|
-| Field terminals J1, J3 | **TH, owner-soldered, DNP for JLC.** KF301-5.0-3P (C474882): J1 Rh Rc C, J3 W1 Y1 G. JP1 solder jumper (bridged as made) joins Rh and Rc | Rev D. Cut JP1 for two-transformer systems. O/B (heat pump) not supported |
+| Field terminal J1 | **TH, owner-soldered, DNP for JLC.** MX250A-3.50-6P push-in (C55238956): 1 W1, 2 Y1, 3 G, 4 Rh, 5 Rc, 6 C. JP1 solder jumper (bridged as made) joins Rh and Rc | Rev D. Cut JP1 for two-transformer systems. O/B (heat pump) not supported |
 | Display DS1 | FJ3361AH (C10702, TH, DNP), 3-digit common cathode. Segments a..g, dp from IO0 IO1 IO3 IO4 IO5 IO6 IO7 IO10 through R17–R24 1 k; digit cathodes on IO11 IO22 IO23 | Rev D, direct multiplex (no driver IC; see [design-review-revd.md](design-review-revd.md)). IO4–7 are JTAG pins: a boot glitch only flickers the display |
 | 24 VAC in | R16 4.7 Ω 2 W **fusible** axial (C601858, TH, DNP) in the Rc feed → D1 SMBJ48CA across → D2 MB10S → C1 100 µF 50 V radial polymer 8×8 (C42371894, TH, DNP; 8 mm tall to clear the lid) | Series R limits inrush and supply fault current for our supply only; the relays take Rc before it. Rev B makes it a flameproof fusible part |
 | Buck U2 TPS54360B | R1 200k RT (~500 kHz), C3 100n BOOT, D5 SS210 (C14996, basic, SMA), L1 33 µH, R2 47k / R3 15k FB (0.8 V × 4.13 = 3.31 V), R4 3k + C4 100n + C5 220p comp (#78, simulated in #80), C6/C7 22 µF out, C2 4.7 µF 50 V X7R 1206 (C29823, basic) at VIN. Rated like C1: D1 clamps the AC input, R16 + C1 absorb the surge | EN left open (internal pull-up → always on). |
@@ -33,7 +33,7 @@ when on the wall. Do not plug USB into a mains-earthed computer while the board 
 
 ## Rev B: JLC part classes (#106)
 JLC places SMD parts only (Economic PCBA). **Extended lines: 4**: U1 ESP32-C6-WROOM-1, U2 TPS54360B, K1–K3 QX173 PhotoMOS, L1 33 µH (no basic or preferred power inductor exists). D1/D7–D9 SMBJ48CA is listed as Extended on its JLC page (C19077591); the Rev B quote charged 4 feeder lines, so check the line count in each quote. Everything else is basic.
-Through-hole and DNP for JLC, hand-soldered by the owner: J1, J3, DS1, C1, R16, J2, RT1 (no basic SMD NTC exists either). See `docs/assembly.md`.
+Through-hole and DNP for JLC, hand-soldered by the owner: J1, DS1, C1, R16, J2, RT1 (no basic SMD NTC exists either). See `docs/assembly.md`.
 
 ## Pin assignments
 GPIOs avoid the strapping pins (8, 9, 15) and the JTAG pins (4–7), so the relays can't glitch
