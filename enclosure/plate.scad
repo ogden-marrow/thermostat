@@ -45,6 +45,8 @@ module plate(holes = [[-44, -33], [-44, 33], [44, -33], [44, 33]]) {
     translate([wire_hole[0], wire_hole[1], -1]) linear_extrude(plate_t + 2)
       offset(4) offset(-4) square([wire_hole[2], wire_hole[3]], center = true);
     for (h = holes) translate([h[0], h[1], plate_t]) cylinder(d = boss_pilot, h = board_gap + 1, $fn = 16);
+    // magnet pockets for the CNC body (6 x 2 mm discs); unused by the printed body
+    for (m = [[-40, 43], [40, 43], [-40, -43], [40, -43]]) translate([m[0], m[1], plate_t - 2.2]) cylinder(d = 6.2, h = 3, $fn = 32);
   }
 }
 if (is_undef(plate_no_render) && (is_undef(part) || part == "plate")) plate();
