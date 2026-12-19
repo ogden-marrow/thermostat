@@ -32,7 +32,7 @@ CORNER_R = 3.0                   # rounded outer corners
 # under the lid's light pipe and pinhole. ref: (x, y, rotation deg)
 PLACE = {
     # switch columns on the pin-row axis (x = -15, -5, +5): resistor / PhotoMOS / TVS, outputs toward the pins
-    "R13": (-15.0, 5.0, 90), "R14": (-5.0, 5.0, 90), "R12": (5.0, 5.0, 90),
+    "R13": (-15.0, 5.0, -90), "R14": (-5.0, 5.0, -90), "R12": (5.0, 5.0, -90),   # GPIO pad up, LED pad down
     "K2": (-15.0, -1.0, -90), "K3": (-5.0, -1.0, -90), "K1": (5.0, -1.0, -90),
     "D8": (-15.0, -10.0, 0), "D9": (-5.0, -10.0, 0), "D7": (5.0, -10.0, 0),
     # power block in line with the switch rows, right of them (x = 16 ... 47):
@@ -266,7 +266,7 @@ def main(netlist, out):
              x, y - 2.0, 0.9, pcbnew.F_SilkS, False)
 
     # top silk: functional block labels
-    for s_, x, y in [("SWITCHES", -5.0, 9.0), ("24VAC IN", 27.5, -14.5), ("BUCK 3V3", 27.5, 9.0),
+    for s_, x, y in [("SWITCHES", -5.0, -13.6), ("24VAC IN", 33.0, -23.0), ("BUCK 3V3", 27.5, 9.0),
                      ("MCU", 7.5, 35.0), ("NTC", -36.0, 27.0), ("USB", 46.5, 35.0), ("TEST", 16.0, -34.0)]:
         text(s_, x, y, 1.2, pcbnew.F_SilkS, False)
 

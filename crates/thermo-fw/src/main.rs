@@ -1,4 +1,4 @@
-//! ESP32-C6 firmware entry point. Pin map (docs/schematic.md): HEAT IO18, COOL IO19, FAN IO20,
+//! ESP32-C6 firmware entry point. Pin map (docs/schematic.md): HEAT IO20, COOL IO18, FAN IO19,
 //! NTC divider IO2 (ADC1_CH2), status LED IO21, BOOT IO9 (unused for now).
 #![no_std]
 #![no_main]
@@ -66,9 +66,9 @@ async fn main(_spawner: embassy_executor::Spawner) {
     // Outputs first: low before anything else runs.
     let out = OutputConfig::default();
     let pins = HvacPins {
-        heat: Output::new(p.GPIO18, Level::Low, out),
-        cool: Output::new(p.GPIO19, Level::Low, out),
-        fan: Output::new(p.GPIO20, Level::Low, out),
+        heat: Output::new(p.GPIO20, Level::Low, out),
+        cool: Output::new(p.GPIO18, Level::Low, out),
+        fan: Output::new(p.GPIO19, Level::Low, out),
     };
 
     let timg0 = TimerGroup::new(p.TIMG0);
