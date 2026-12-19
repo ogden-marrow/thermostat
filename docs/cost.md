@@ -3,6 +3,13 @@
 Last updated 2026-12-18. Tags: **[live]** = read from a public page/index today; **[est]** = estimate, confirm in the JLC quoter before ordering.
 Update at each milestone and post the delta on #7.
 
+## Rev D (2026-12-19)
+
+Rev D supersedes Rev C (do not pay the Rev C cart). The JLC lines are unchanged except 8 more 1 k resistors on the existing Basic line,
+so the JLC quote estimate stays **≈ $60.6 for 2 boards** (Economic, green, ENIG, standard build time, tooling holes added by customer).
+Per board: **+$0.01 at JLC, +$0.58 owner-soldered parts** (display + 2 terminals − 8 pins), printed parts 70.7 cm³ (+8.7 cm³).
+Details: [design-review-revd.md](design-review-revd.md#cost-delta-per-board).
+
 ## Rev B: 2 assembled boards (#106, updated 2026-12-18 after the first real quote)
 
 **Real quote (Rev B with ESP32-C6-MINI-1, black mask, Standard):** $160.31 for 2 boards, of which ~$95 was fixed fees. Three levers

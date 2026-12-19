@@ -20,21 +20,21 @@ the bottom are DNP in the schematic, so they are not in `hardware/fab/bom.csv` o
 | USB OR-ing | 1N5819WS | C191023 | 1 | 0.01 | Basic | USB 5 V and 24 VAC rails can't fight |
 | Button | TS-1187A | C318884 | 1 | 0.02 | Basic | RESET, under the pinhole. BOOT button removed (#106) |
 | LED | red 0603 | C2286 | 1 | 0.01 | Basic | Status |
-| Passives | R/C 0402–0805 | LCSC field on every part (CI-enforced) | 22 | ~0.01 | Basic | NTC divider R10 10k C25744 + C11 100 nF C1525 |
+| Passives | R/C 0402–0805 | LCSC field on every part (CI-enforced) | 30 | ~0.01 | Basic | NTC divider R10 10k C25744 + C11 100 nF C1525; display segment resistors R17–R24 1 k C11702 |
 
 SMD parts ≈ $8.6/board.
 
 ## Through-hole: owner-soldered, DNP for JLC
 | Part | LCSC | Qty | $/ea | Notes |
 |---|---|---|---|---|
-| Plate pins X6511WV-01H-C60D30, 0.64 mm sq. (P1–P8) | C5242194 | 8 | 0.03 | Single pins at 5.08 mm (W2 empty). Grip in the plate sockets to be confirmed (#65) |
+| J1, J3 screw terminals KF301-5.0-3P (Rh Rc C / W Y G) | C474882 | 2 | 0.14 | 5.0 mm pitch, 14–22 AWG, wire entry toward the bottom edge (Rev D) |
+| DS1 3-digit 0.36" 7-segment, red, common cathode (FJ3361AH) | C10702 | 1 | 0.54 | Driven directly from the C6 through R17–R24 (1 k, on the SMD 1 k line) |
 | C1 100 µF 50 V polymer, 8 × 8 mm radial, 3.5 mm pitch | C42371894 | 1 | 0.23 | 8 mm tall: same lid clearance as Rev A's SMD can |
 | R16 4.7 Ω 2 W fusible, axial, 15.24 mm | C601858 | 1 | 0.05 | Inrush/fault limiter in the Rc feed; flameproof |
 | J2 1 × 4 pin header, 2.54 mm | C2691448 | 1 | 0.03 | VBUS, D−, D+, GND (bench flashing). Optional: solder a cut USB cable instead |
 | RT1 NTC 10k B3950, MF52A bead | C13879 | 1 | 0.05 | Room temperature, IO2. No basic SMD NTC exists |
 
-Through-hole parts ≈ $0.60/board.
+Through-hole parts ≈ $1.18/board (Rev D: +$0.58 for the display and terminals, minus the 8 plate pins).
 
 ## Open
-- Plate pins: socket grip on a 0.64 mm pin to be confirmed by the owner (#65).
 - R16 (C601858) pulse rating vs. the inrush in `sim/spice/supply.cir` not checked against a datasheet.

@@ -2,8 +2,8 @@
 
 ## Goal
 The cheapest, simplest smart thermostat that:
-- clicks onto the **existing Braeburn 2020NC wall plate**: no unscrewing, no rewiring, no tools
-- has **no screen**: control is entirely through Home Assistant over **Matter (Wi-Fi)**
+- mounts on **its own printed wall plate** that lines up with the existing wall screws or anchors, with screw terminals for R C W Y G (Rev D, [ADR 0006](adr/0006-own-wall-plate-and-display.md))
+- shows the room temperature on a small display; control is entirely through Home Assistant over **Matter (Wi-Fi)**
 - is **fully assembled by JLCPCB**: no soldering, case printed by JLC
 - has **all source code in Rust**, and every piece is **simulated** before hardware is ordered
 

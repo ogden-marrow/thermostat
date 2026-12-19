@@ -1,5 +1,7 @@
 //! ESP32-C6 firmware entry point. Pin map (docs/schematic.md): HEAT IO20, COOL IO18, FAN IO19,
 //! NTC divider IO2 (ADC1_CH2), status LED IO21, BOOT IO9 (unused for now).
+//! Display DS1: segments a..g, dp on IO0 IO1 IO3 IO4 IO5 IO6 IO7 IO10 (high = on), digits 1..3 on
+//! IO11 IO22 IO23 (low = on).
 #![no_std]
 #![no_main]
 
@@ -15,6 +17,7 @@ use esp_hal::{
 use thermo_core::{Config, Outputs};
 use thermo_fw::{
     control::{ControlTask, Pins, Watchdog},
+    display::{self, DIGITS, Drive, Mux, Unit},
     ntc::{AdcMv, Ntc},
 };
 
@@ -33,6 +36,29 @@ impl Pins for HvacPins {
         self.heat.set_level(o.w1.into());
         self.cool.set_level(o.y1.into());
         self.fan.set_level(o.g.into());
+    }
+}
+
+/// A reading older than this shows `---`.
+const DISPLAY_STALE_S: u64 = 10;
+/// Display multiplex step; 24 steps per frame = 12 ms (83 Hz).
+const MUX_STEP: Duration = Duration::from_micros(500);
+
+struct DisplayPins {
+    seg: [Output<'static>; 8],
+    dig: [Output<'static>; DIGITS],
+}
+impl DisplayPins {
+    fn drive(&mut self, d: Drive) {
+        for dig in &mut self.dig {
+            dig.set_high(); // all digits off before the segments change: no ghosting
+        }
+        for (i, s) in self.seg.iter_mut().enumerate() {
+            s.set_level((d.segments & (1 << i) != 0).into());
+        }
+        if let Some(i) = d.digit {
+            self.dig[i].set_low();
+        }
     }
 }
 
@@ -86,9 +112,41 @@ async fn main(_spawner: embassy_executor::Spawner) {
     let adc = Adc::new(p.ADC1, adc_cfg).unwrap();
     let sensor = Ntc::new(NtcAdc { adc, pin });
 
+    let mut disp = DisplayPins {
+        seg: [
+            Output::new(p.GPIO0, Level::Low, out),
+            Output::new(p.GPIO1, Level::Low, out),
+            Output::new(p.GPIO3, Level::Low, out),
+            Output::new(p.GPIO4, Level::Low, out),
+            Output::new(p.GPIO5, Level::Low, out),
+            Output::new(p.GPIO6, Level::Low, out),
+            Output::new(p.GPIO7, Level::Low, out),
+            Output::new(p.GPIO10, Level::Low, out),
+        ],
+        dig: [
+            Output::new(p.GPIO11, Level::High, out),
+            Output::new(p.GPIO22, Level::High, out),
+            Output::new(p.GPIO23, Level::High, out),
+        ],
+    };
+    let mut mux = Mux::new();
+    let unit = Unit::default(); // Matter (#26) will make this a user setting
+
     let mut task = ControlTask::new(sensor, pins, Mwdt(wdt), Config::default(), 0);
+    let mut next_tick = Instant::now() + Duration::from_secs(1);
     loop {
-        Timer::after(Duration::from_secs(1)).await;
-        task.tick(Instant::now().as_secs());
+        // the display scan runs in the gaps of the 1 s control tick
+        Timer::after(MUX_STEP).await;
+        disp.drive(mux.step());
+        let now = Instant::now();
+        if now >= next_tick {
+            next_tick += Duration::from_secs(1);
+            let now_s = now.as_secs();
+            task.tick(now_s);
+            let fresh = task
+                .last_reading()
+                .filter(|r| now_s.saturating_sub(r.at_s) <= DISPLAY_STALE_S);
+            mux.show(display::render(fresh.map(|r| r.temp_c), unit));
+        }
     }
 }
