@@ -13,9 +13,9 @@ openscad -D 'part="fit_jig"' -o /tmp/fit_jig.stl enclosure/case.scad  # plate + 
 | ![](img/fit_iso.png) | ![](img/fit_jig_iso.png) |
 | ![](img/fit_top.png) | ![](img/fit_jig_top.png) |
 
-**Board (re-run 2026-12-18, #71):** the model now uses the real layout. `hardware/tools/scad_board.py` writes `enclosure/pcb.scad`
-(board outline with the sensor-tongue slot, the 4 screw holes, and a box per part at its body height); `case.scad` asserts the
-layout's holes equal `pcb_holes` and takes the LED, button and sensor positions from it. Clash checks (each must render empty):
+**Board (re-run 2026-12-18 for Rev B with the ESP32-C6-WROOM-1, 3.2 mm, #106; clash_lid and clash_plate empty, clash_base 0 mm³ contact):** the model uses the real Rev B layout. `hardware/tools/scad_board.py` writes `enclosure/pcb.scad`
+(board outline with rounded corners and the NTC tongue, the 4 screw holes, a box per part at its body height, and the LED, button,
+sensor and USB positions); `case.scad` asserts the layout's holes equal `pcb_holes` and takes those positions from it. Clash checks (each must render empty):
 
 ```bash
 python3 hardware/tools/scad_board.py hardware/thermostat.kicad_pcb enclosure/pcb.scad
@@ -26,13 +26,19 @@ for p in clash_lid clash_base clash_plate; do openscad -D "part=\"$p\"" -o /tmp/
 |---|---|
 | Layout holes vs case bosses | identical: (−30,−33), (30,−33), (−30,28), (14,28) |
 | Board ∩ plate | empty |
-| Board ∩ base | contact only: boss tops touch the board underside at z = 15 (zero volume) |
-| Board ∩ lid | empty. Tallest part is C1 (C2980173, 6.3 × 7.7 mm can, 8.0 mm with tolerance): top at z = 24.6 vs lid ceiling 28.0, **3.4 mm margin** |
-| LED D6 / light pipe | both at (0, 30): `case.scad` now places the pipe from the layout |
-| SW2 / pinhole | both at (0, −30) |
-| AHT20 / vents | sensor at (43, −31); the bottom vents in base and lid moved from x = 30 to the sensor's x (they missed it) |
-| Hook receivers | TL and TR receivers sit under the board's corners in plan; hooks top out 7.2 mm below the board, so no clash |
+| Board ∩ base | contact only: boss tops touch the board underside at z = 15 (volume 0) |
+| Board ∩ lid | empty. Tallest parts are C1 (8 × 8 mm polymer can, 8.5 mm with its leads) and J2 (2.54 mm header, 8.5 mm): top at z = 25.1 vs lid ceiling 28.0, **2.9 mm margin** |
+| LED D6 / light pipe | both at (−5, −24): the pipe follows the layout |
+| RESET SW1 / pinhole | both at (−5, −30) |
+| NTC RT1 / vents | sensor at (−45, 18) on the left-edge tongue; the sensor vents moved to the **left wall** of base and lid, centred on it (y = 10 … 26) |
+| USB J2 / cable notch | J2 on the right edge at y = 25; new 6 × 13 mm notch in the lid's right wall at the rim, so a cable reaches it with the lid on. Top exhaust vents unchanged (x = 30) |
+| Hook receivers | no part sits over a receiver deeper than the board; plate check empty |
 
+| Closed case (right wall: USB notch) |
+|---|
+| ![](img/case_closed.png) |
+
+Earlier runs: Rev A (AHT20 tongue at (43, −31), SW2 at (0, −30), LED at (0, 30), SMD C1 with 3.4 mm margin).
 Earlier run (104 mm board, radial C1 8 × 11.5 mm) clashed by 0.1 mm; fixed by the SMD C1 and the 100 mm board (#102, #103).
 
 **Assumptions not in the scan** (the jig is what verifies them): terminal block is 10 mm deep in y, sockets are 1.6 mm × 6 mm deep,
@@ -67,7 +73,7 @@ BL/BR hook height = 16.5 mm, the plug housing standing the PCB off the block is 
 | Pin x vs scan block centre | 5-pos pins centre −15.16 vs −15.7 (Δ0.54); 3-pos pins centre 10.24 vs 10.4 (Δ0.16): within the 0.8 pocket clearance |
 | Pin y vs block | −16.5 is inside block y −18.7…−8.7 (centre −13.7 / −14.5), 2.2 mm from the near edge |
 | Base inner height vs PCB | boss tops at 15.0 = base rim; PCB sits on the rim line |
-| LED (0, 30) / pinhole (0, −30) in lid | aligned with D6 and SW2 (see board re-run above) |
+| LED (−5, −24) / pinhole (−5, −30) in lid | aligned with D6 and SW1 (see board re-run above) |
 
 ## Jig (`part = "jig"`, `enclosure/out/jig.stl`)
 
