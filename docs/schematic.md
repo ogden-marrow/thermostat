@@ -31,7 +31,7 @@ lower-Vf part or add an LDO from VBUS.
 when on the wall. Do not plug USB into a mains-earthed computer while the board is on the plate.
 
 ## Rev B: JLC part classes (#106)
-JLC places SMD parts only (Economic PCBA). **Extended lines: 4**: U1 ESP32-C6-WROOM-1, U2 TPS54360B, K1–K3 QX173 PhotoMOS, L1 33 µH (no basic or preferred power inductor exists). D1/D7–D9 SMBJ48CA is *preferred* (no feeder fee); everything else is basic.
+JLC places SMD parts only (Economic PCBA). **Extended lines: 4**: U1 ESP32-C6-WROOM-1, U2 TPS54360B, K1–K3 QX173 PhotoMOS, L1 33 µH (no basic or preferred power inductor exists). D1/D7–D9 SMBJ48CA is listed as Extended on its JLC page (C19077591); the Rev B quote charged 4 feeder lines, so check the line count in each quote. Everything else is basic.
 Through-hole and DNP for JLC, hand-soldered by the owner: P1–P8, C1, R16, J2, RT1 (no basic SMD NTC exists either). See `docs/assembly.md`.
 
 ## Pin assignments
