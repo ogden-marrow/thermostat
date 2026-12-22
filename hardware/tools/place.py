@@ -207,7 +207,7 @@ def main(netlist, out):
         else:
             drop_edge_silk(fp)
 
-    # silkscreen: one typeface (KiCad stroke). Terminal names on top, above each screw (seen while wiring);
+    # silkscreen: one typeface (Comic Sans, bold so thin strokes print). Terminal names on top, above each screw (seen while wiring);
     # wordmark on the back.
     def text(s, x, y, size, layer, mirror, thick=None):
         tx = pcbnew.PCB_TEXT(board)
@@ -216,6 +216,8 @@ def main(netlist, out):
         tx.SetMirrored(mirror)
         tx.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
         tx.SetTextThickness(pcbnew.FromMM(thick or size * 0.15))
+        tx.SetFont(pcbnew.FONT.GetFont("Comic Sans MS", True, False))
+        tx.SetBold(True)
         tx.SetPosition(P(x, y))
         board.Add(tx)
     # wiring legend (standard thermostat-wire colours), read while the board is in hand at the wall

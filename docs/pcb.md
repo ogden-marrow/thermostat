@@ -53,8 +53,9 @@ Placement lives in `PLACE` in `place.py`.
 
 `hardware/tools/fab.sh` writes `hardware/fab/`: `gerbers/` (Gerbers + Excellon drill), `thermostat-gerbers.zip` (upload this),
 `bom.csv` (Comment, Designator, Footprint, LCSC Part #) and `cpl.csv` (Designator, Mid X, Mid Y, Layer, Rotation; origin =
-board bottom-left). CI regenerates them and uploads them as the `fab` artifact. **Check part rotations in JLC's placement preview
-before paying**: JLC's footprint zero orientation differs from KiCad's for some packages (SOP-4, SOIC-4, PowerPAD).
+board bottom-left). CI regenerates them and uploads them as the `fab` artifact. JLC's footprint zero orientation
+differs from KiCad's for U2 and K1–K3 (90°), and JLC centres U1 on its pads (3 mm lower); `FIX` in `fab.sh` corrects these. All parts were
+checked in JLC's 3D preview on 2026-12-21. **Check again there if a package changes.** Silkscreen text is Comic Sans.
 
 ## C1 height
 
