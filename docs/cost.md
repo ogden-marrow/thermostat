@@ -47,7 +47,7 @@ Ordering notes:
 - **Mask colour:** green.
 - **Surface finish:** ENIG. HASL saves ~$13 and works too, but ENIG suits the module and the PowerPAD.
 - **Tooling holes:** Added by Customer.
-- **Check U1 rotation in the CPL preview.** The WROOM footprint was made in-house, so JLC may need a 0/180° offset.
+- **Part rotations** are corrected in `hardware/tools/fab.sh` and were checked in JLC's 3D preview on 2026-12-21.
 
 ## Rev A (superseded): 2 assembled boards + case (#33)
 

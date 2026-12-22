@@ -66,6 +66,26 @@ POWER_NETS = {"GND", "+3V3", "VIN_BUCK", "BUCK_SW"}
 TX, TY0, TY1, SLOT, BRIDGE = -41.0, 13.0, 23.0, 1.2, 3.0
 
 
+def add_outlined(board, tx):
+    """Add text as filled shapes, grouped under its wording: the board then looks the same (and passes DRC) on
+    machines without the font, such as CI."""
+    ps = pcbnew.SHAPE_POLY_SET()
+    tx.TransformTextToPolySet(ps, 0, pcbnew.FromMM(0.005), pcbnew.ERROR_INSIDE)
+    ps.Fracture()
+    g = pcbnew.PCB_GROUP(board)
+    g.SetName(tx.GetText())
+    board.Add(g)
+    for i in range(ps.OutlineCount()):
+        sh = pcbnew.PCB_SHAPE(board, pcbnew.SHAPE_T_POLY)
+        one = pcbnew.SHAPE_POLY_SET(ps.Outline(i))
+        sh.SetPolyShape(one)
+        sh.SetFilled(True)
+        sh.SetWidth(0)
+        sh.SetLayer(tx.GetLayer())
+        board.Add(sh)
+        g.AddItem(sh)
+
+
 def _fillet(pts, radius, corners):
     """Polygon with the listed vertex indices rounded (convex corners only): sampled points + KiCad arcs."""
     import math
@@ -207,7 +227,7 @@ def main(netlist, out):
         else:
             drop_edge_silk(fp)
 
-    # silkscreen: one typeface (KiCad stroke). Terminal names on top, above each screw (seen while wiring);
+    # silkscreen: one typeface (Comic Sans, bold so thin strokes print). Terminal names on top, above each screw (seen while wiring);
     # wordmark on the back.
     def text(s, x, y, size, layer, mirror, thick=None):
         tx = pcbnew.PCB_TEXT(board)
@@ -216,8 +236,10 @@ def main(netlist, out):
         tx.SetMirrored(mirror)
         tx.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
         tx.SetTextThickness(pcbnew.FromMM(thick or size * 0.15))
+        tx.SetFont(pcbnew.FONT.GetFont("Comic Sans MS", True, False))
+        tx.SetBold(True)
         tx.SetPosition(P(x, y))
-        board.Add(tx)
+        add_outlined(board, tx)
     # wiring legend (standard thermostat-wire colours), read while the board is in hand at the wall
     for k, line in enumerate(["W = white: heat", "Y = yellow: cool", "G = green: fan", "Rh, Rc = red: 24 V", "C = blue: common"]):
         text(line, -37.0, 0.5 - 3.0 * k, 1.6, pcbnew.F_SilkS, False, 0.25)

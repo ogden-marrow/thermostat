@@ -23,12 +23,16 @@ kicad-cli pcb export pos --format csv --units mm --use-drill-file-origin --exclu
 python3 - "$OUT/pos.csv" "$OUT/cpl.csv" <<'PY'
 import csv, sys
 rows = list(csv.DictReader(open(sys.argv[1])))
+# JLC's library footprints differ from KiCad's for these (checked in JLC's 3D placement preview, 2026-12-21):
+# SO packages are drawn 90 deg round, and the module's origin is the centre of its pads, not of its body.
+FIX = {"U2": (0, 0, -90), "K1": (0, 0, -90), "K2": (0, 0, -90), "K3": (0, 0, -90), "U1": (0, -2.995, 0)}  # dx, dy, drot
 with open(sys.argv[2], "w", newline="") as f:
     w = csv.writer(f, quoting=csv.QUOTE_ALL)
     w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
     for r in rows:
-        w.writerow([r["Ref"], f'{float(r["PosX"]):.4f}mm', f'{float(r["PosY"]):.4f}mm',
-                    "Top" if r["Side"] == "top" else "Bottom", f'{float(r["Rot"]) % 360:g}'])
+        dx, dy, drot = FIX.get(r["Ref"], (0, 0, 0))
+        w.writerow([r["Ref"], f'{float(r["PosX"]) + dx:.4f}mm', f'{float(r["PosY"]) + dy:.4f}mm',
+                    "Top" if r["Side"] == "top" else "Bottom", f'{(float(r["Rot"]) + drot) % 360:g}'])
 PY
 rm "$OUT/pos.csv"
 echo "fab outputs in hardware/$OUT"
