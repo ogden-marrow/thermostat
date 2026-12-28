@@ -17,9 +17,9 @@ plate_slots = [
 // the terminals, which face the bottom edge).
 wire_hole = [0, -3, 36, 34];           // centre x, y, w, h
 
-// Strain relief: a zip-tie post below the board's bottom-left edge, under the push-in terminal. The bundle comes out of the
-// wall hole, runs down behind the board, is tied here, then fans out up into the terminal (wires enter at 45 degrees).
-tie_pos = [-27, -42.5]; tie_post = [5, 6, 5]; tie_tunnel = [7, 3.2, 1.6];   // post x, y, height; tunnel for a 2.5 mm tie
+// Strain relief: a zip-tie post below the board's bottom-left edge, centred under the push-in terminal. The bundle comes out of the
+// wall hole, runs down behind the board, is tied here, then fans out up into the terminal (wires enter level with the board).
+tie_pos = [-24.5, -42.5]; tie_post = [5, 6, 5]; tie_tunnel = [7, 3.2, 1.6];   // post x, y, height; tunnel for a 2.5 mm tie
 
 // Snap: a rib on each side edge of the plate catches a groove inside the body's side walls.
 snap_len = 30; snap_h = 1.4; snap_z = 1.5;

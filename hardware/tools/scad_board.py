@@ -23,7 +23,7 @@ HEIGHT = {
     "D_SMB": 2.45, "D_SMA": 2.45,
     "TI_SO-PowerPAD-8_ThermalVias": 1.75,
     "SW_Push_1P1T_XKB_TS-1187A": 1.5,
-    "TerminalBlock_Degson_DG250-3.5-06P_1x06_P3.50mm_45Degree": 12.0,  # MX250A push-in, lever included (conservative)
+    "KF142R-5.08-6P": 13.7,   # push-in terminal, lever included (datasheet)
     "7SEG_3DIGIT_0.36in": 7.2,                                # FJ3361AH, seated on the board
     "SolderJumper-2_P1.3mm_Bridged_RoundedPad1.0x1.5mm": 0.0,
     "R_2512_6332Metric": 0.7, "C_1206_3216Metric": 1.8, "C_0805_2012Metric": 1.35,

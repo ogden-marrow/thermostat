@@ -18,8 +18,8 @@ HOLES = [(-44, -33), (44, -33), (-44, 33), (44, 33)]   # one rectangle, 6 mm in 
 # three global fiducials (JLC: needed for "tooling holes added by customer", no rails/panel fee); asymmetric so the
 # board cannot be loaded rotated
 # test points (board-only pads, probe with a 1.5 mm tip): rail, ground, buck input, enable, NTC
-TESTPOINTS = [("TP1", "+3V3", 14.0, -30.0), ("TP2", "GND", 18.0, -30.0), ("TP3", "VIN_BUCK", 22.0, -30.0),
-              ("TP4", "ESP_EN", 26.0, -30.0), ("TP5", "NTC_ADC", -26.0, 20.0)]
+TESTPOINTS = [("TP1", "+3V3", 17.0, -30.0), ("TP2", "GND", 21.0, -30.0), ("TP3", "VIN_BUCK", 25.0, -30.0),
+              ("TP4", "ESP_EN", 29.0, -30.0), ("TP5", "NTC_ADC", -26.0, 20.0)]
 FIDUCIALS = [(-47.0, -22.0), (47.0, -14.0), (-34.0, 34.0)]
 BOARD_W, BOARD_H = 100.0, 74.0   # <= 100 x 100 mm: JLC prototype price tier
 CORNER_R = 3.0                   # rounded outer corners
@@ -27,29 +27,30 @@ CORNER_R = 3.0                   # rounded outer corners
 # Rev D. Zones: field terminals along the bottom edge (wire entry facing the edge) with a switch column above each
 # terminal | display in the centre, away from the NTC tongue on the left edge | 24 VAC + buck block (right) | module on
 # the top axis, antenna flush with the top edge. ref: (x, y, rotation deg)
-TERM_Y = -26.4                                      # J1 pin-1 row; even pins sit 5 mm lower (staggered)
-TERM_X = -36.0                                      # pin-1 x; 3.5 mm pitch
-TERM_NAMES = ["W", "Y", "G", "Rh", "Rc", "C"]       # J1 pins 1..6, push-in, wire entry 45 deg toward the bottom edge
+TERM_Y = -24.0                                      # J1 rear pin row; the front row is 7.62 mm lower, the wire face at -36.4
+TERM_X, TERM_P = -37.75, 5.08                       # pin-1 x, pitch
+TERM_NAMES = ["Rc", "R", "C", "W", "Y", "G"]        # J1 pins 1..6, one straight row, wires enter from the bottom edge
 PLACE = {
     "J1": (TERM_X, TERM_Y, 0),
     "JP1": (-23.75, -15.5, 0),                     # Rh-Rc bridge (cut for two-transformer systems)
     # switch columns right of the terminal: TVS (y -29) / PhotoMOS (y -20) / GPIO resistor (y -13)
-    "D7": (-13.0, -29.0, 90), "D8": (-6.0, -29.0, 90), "D9": (1.0, -29.0, 90),
-    "K1": (-13.0, -20.0, -90), "K2": (-6.0, -20.0, -90), "K3": (1.0, -20.0, -90),
-    "R12": (-13.0, -13.0, -90), "R13": (-6.0, -13.0, -90), "R14": (1.0, -13.0, -90),
+    "D7": (-4.0, -29.0, 90), "D8": (3.0, -29.0, 90), "D9": (10.0, -29.0, 90),
+    "K1": (-4.0, -20.0, -90), "K2": (3.0, -20.0, -90), "K3": (10.0, -20.0, -90),
+    "R12": (-4.0, -13.0, -90), "R13": (3.0, -13.0, -90), "R14": (10.0, -13.0, -90),
+    "R25": (-2.0, -13.0, -90), "R26": (5.0, -13.0, -90), "R27": (12.0, -13.0, -90),   # hold the switches off at boot
     # display on the axis between the module and the switches; segment resistors in a column on its right
     "DS1": (0.0, 2.0, 0),
     "R17": (13.0, 9.0, 0), "R18": (13.0, 7.0, 0), "R19": (13.0, 5.0, 0), "R20": (13.0, 3.0, 0),
     "R21": (13.0, 1.0, 0), "R22": (13.0, -1.0, 0), "R23": (13.0, -3.0, 0), "R24": (13.0, -5.0, 0),
     # status LED under the front light pipe (axis), RESET under the pinhole
-    "D6": (6.0, -9.0, 0), "R9": (9.0, -9.0, 0), "SW1": (8.0, -17.0, 0),
+    "D6": (6.0, -9.0, 0), "R9": (9.0, -9.0, 0), "SW1": (17.5, -17.0, 0),
     # power block (x = 16 ... 47): buck small parts / buck / 24 VAC input; R16 fed from Rc
     "R1": (16.0, 5.0, 90), "R3": (18.0, 5.0, 90), "R2": (20.0, 5.0, 90), "C3": (22.0, 5.0, 90),
     "R4": (24.0, 5.0, 90), "C4": (26.0, 5.0, 90), "C5": (28.0, 5.0, 90),
     "C6": (36.0, 5.0, 90), "C7": (39.0, 5.0, 90),
     "C2": (16.0, -1.0, 90), "U2": (22.0, -1.0, 0), "D5": (29.0, -1.0, 90), "L1": (36.5, -1.0, 0),
     "D1": (18.0, -10.0, 0), "D2": (27.5, -10.0, 180), "C1": (37.0, -10.0, 0),
-    "R16": (13.0, -24.0, 0),
+    "R16": (16.0, -24.0, 0),
     "U1": (-5.0, 24.25, 0),
     "C8": (-18.0, 28.5, 0), "C9": (-18.0, 26.5, 0), "R7": (-18.0, 24.5, 0), "C10": (-18.0, 22.5, 0),
     "R8": (-18.0, 20.5, 0), "R15": (-18.0, 18.5, 0),
@@ -236,15 +237,16 @@ def main(netlist, out):
         tx.SetMirrored(mirror)
         tx.SetTextSize(pcbnew.VECTOR2I(pcbnew.FromMM(size), pcbnew.FromMM(size)))
         tx.SetTextThickness(pcbnew.FromMM(thick or size * 0.15))
-        tx.SetFont(pcbnew.FONT.GetFont("Comic Sans MS", True, False))
+        tx.SetFontProp("Comic Sans MS")
         tx.SetBold(True)
         tx.SetPosition(P(x, y))
         add_outlined(board, tx)
     # wiring legend (standard thermostat-wire colours), read while the board is in hand at the wall
-    for k, line in enumerate(["W = white: heat", "Y = yellow: cool", "G = green: fan", "Rh, Rc = red: 24 V", "C = blue: common"]):
+    for k, line in enumerate(["R = red: 24 V", "C = blue: common", "W = white: heat", "Y = yellow: cool", "G = green: fan"]):
         text(line, -37.0, 0.5 - 3.0 * k, 1.6, pcbnew.F_SilkS, False, 0.25)
     for i, name in enumerate(TERM_NAMES):
-        text(name, TERM_X + 3.5 * i, TERM_Y + (4.4 if i % 2 == 0 else 7.0), 1.8, pcbnew.F_SilkS, False, 0.3)  # two rows: 3.5 mm pitch
+        text(name, TERM_X + TERM_P * i, TERM_Y + 4.3, 2.6, pcbnew.F_SilkS, False, 0.42)   # one big letter behind each lever
+    text("2 reds? Cut:", -33.0, -15.5, 1.5, pcbnew.F_SilkS, False, 0.24)                  # points at JP1
     text("thermostat", 0.0, 2.6, 4.0, pcbnew.B_SilkS, True, 0.5)
     text("REV D  ·  MATTER  ·  24 VAC", 0.0, -0.9, 1.2, pcbnew.B_SilkS, True)
 

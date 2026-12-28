@@ -20,21 +20,21 @@ the bottom are DNP in the schematic, so they are not in `hardware/fab/bom.csv` o
 | USB OR-ing | 1N5819WS | C191023 | 1 | 0.01 | Basic | USB 5 V and 24 VAC rails can't fight |
 | Button | TS-1187A | C318884 | 1 | 0.02 | Basic | RESET, under the pinhole. BOOT button removed (#106) |
 | LED | red 0603 | C2286 | 1 | 0.01 | Basic | Status |
-| Passives | R/C 0402–0805 | LCSC field on every part (CI-enforced) | 30 | ~0.01 | Basic | NTC divider R10 10k C25744 + C11 100 nF C1525; display segment resistors R17–R24 1 k C11702 |
+| Passives | R/C 0402–0805 | LCSC field on every part (CI-enforced) | 33 | ~0.01 | Basic | NTC divider R10 10k C25744 + C11 100 nF C1525; display segment resistors R17–R24 1 k C11702; switch pull-downs R25–R27 10k |
 
 SMD parts ≈ $8.6/board.
 
 ## Through-hole: owner-soldered, DNP for JLC
 | Part | LCSC | Qty | $/ea | Notes |
 |---|---|---|---|---|
-| J1 push-in terminal MX250A-3.50-6P (W Y G Rh Rc C) | C55238956 | 1 | 0.30 | Tool-free, lever release, 3.5 mm staggered, 16–22 AWG, 45° entry toward the bottom edge (Rev D) |
+| J1 push-in terminal KF142R-5.08-6P (Rc R C W Y G) | C475148 | 1 | 0.53 | Tool-free, one lever per wire, one row at 5.08 mm, 14–22 AWG, 11 mm strip, cURus recognized (300 V 10 A) per its [datasheet](https://datasheet.lcsc.com/datasheet/pdf/0fadf137e0bba346c63826add6172406.pdf) |
 | DS1 3-digit 0.36" 7-segment, red, common cathode (FJ3361AH) | C10702 | 1 | 0.54 | Driven directly from the C6 through R17–R24 (1 k, on the SMD 1 k line) |
 | C1 100 µF 50 V polymer, 8 × 8 mm radial, 3.5 mm pitch | C42371894 | 1 | 0.23 | 8 mm tall: same lid clearance as Rev A's SMD can |
 | R16 4.7 Ω 2 W fusible, axial, 15.24 mm | C601858 | 1 | 0.05 | Inrush/fault limiter in the Rc feed; flameproof |
 | J2 1 × 4 pin header, 2.54 mm | C2691448 | 1 | 0.03 | VBUS, D−, D+, GND (bench flashing). Optional: solder a cut USB cable instead |
 | RT1 NTC 10k B3950, MF52A bead | C13879 | 1 | 0.05 | Room temperature, IO2. No basic SMD NTC exists |
 
-Through-hole parts ≈ $1.20/board (Rev D: +$0.60 for the display and terminal, minus the 8 plate pins).
+Through-hole parts ≈ $1.45/board (Rev D: +$0.85 for the display and terminal, minus the 8 plate pins).
 
 ## Open
 - R16 (C601858) pulse rating vs. the inrush in `sim/spice/supply.cir` not checked against a datasheet.
