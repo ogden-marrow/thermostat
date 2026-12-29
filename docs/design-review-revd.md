@@ -9,11 +9,11 @@ that more people can use it… a cleaner and cooler case design", and add a temp
 | Area | Rev C | Rev D |
 |---|---|---|
 | Wall interface | Hooks and 9-pin row into the Braeburn 2020NC plate | Printed wall plate with long screw slots + wire pass-through ([`enclosure/plate.scad`](../enclosure/plate.scad)) |
-| Field wiring | P1–P8 single pins into the plate's sockets | **J1** MX250A-3.50-6P (C55238956): one 6-way **tool-free push-in** terminal with release levers and a 45° wire entry facing the board edge. Order W Y G Rh Rc C, labels on silk, colour legend beside it. Owner-soldered |
+| Field wiring | P1–P8 single pins into the plate's sockets | **J1** KF142R-5.08-6P (C475148): one 6-way **tool-free push-in** terminal, one row, a lever per wire, wire holes facing the board edge. Order Rc R C W Y G, labels on silk, colour legend beside it. Owner-soldered |
 | Rh / Rc | Separate pins | Separate terminals, joined by **JP1** (solder jumper, bridged as made). Cut JP1 only for a two-transformer system |
 | O / B (heat pump) | Pins, no-connect | Dropped. The controller never drove them |
 | Display | none | **DS1** FJ3361AH (C10702), 0.36" 3-digit red, common cathode, owner-soldered; multiplexed directly from the C6 |
-| Case | Base + lid that clip onto the Braeburn plate, 120 × 92 × 30 mm | One snap-on body over the plate, **122 × 116 × 26.6 mm** pebble, dead front, 9 mm front roundover |
+| Case | Base + lid that clip onto the Braeburn plate, 120 × 92 × 30 mm | One snap-on body over the plate, **122 × 116 × 28.3 mm** pebble, dead front, 9 mm front roundover |
 | Mounting holes | (−30, −33), (30, −33), (−30, 28), (14, 28): placed to clear the Braeburn hooks | **(±44, ±33)**: one rectangle, 6 mm in from the corners; the plate bosses are generated from the layout |
 | Fit jig | Needed for the Braeburn sockets | Deleted (no third-party geometry left) |
 
@@ -52,7 +52,7 @@ The plate is 104 × 96 × 3 mm, printed, with:
 - A **36 × 34 mm wire hole** in the centre. Wires come through, run down behind the board in the 7 mm gap, round the board's bottom
   edge and up into the terminals.
 - **Four M2 bosses** (1.8 mm pilot, self-tapping) under the board's holes at (±44, ±33). The board sits 7 mm off the plate.
-- A **zip-tie post** at (−27, −42.5), under the terminal and below the board edge: strain relief for the bundle.
+- A **zip-tie post** at (−24.5, −42.5), under the terminal and below the board edge: strain relief for the bundle.
 - A **snap rib** on each side edge (r 1.4 mm, 30 mm long). The body's side walls carry matching grooves; a pry notch in the bottom
   rim releases the body.
 
@@ -71,8 +71,8 @@ carries the snap grooves.
 **Print:** face down, white PLA or PETG, no supports for the face. The 0.6 mm veil is the first layers; print a test coupon to
 check the digits read through your filament, and thin `veil` to 0.4 mm if they are dim.
 
-The depth comes from the tallest part. The push-in terminal is taken as 12 mm with its levers, so the body is 26.6 mm off the
-wall, 3.4 mm less than Rev C's 30 mm.
+The depth comes from the tallest part. The push-in terminal is 13.7 mm with its levers, so the body is 28.3 mm off the
+wall, 1.7 mm less than Rev C's 30 mm.
 
 ## Self-critique rounds
 
@@ -87,6 +87,7 @@ wall, 3.4 mm less than Rev C's 30 mm.
 | D.3 plate | The bottom slot's counterbore broke into the wire hole; vertical slots ran out to the plate edge | Wire hole 36 × 34 centred at y −3; slots shortened to 42.5; horizontal slots start at 26 (3.5 mm web) |
 | D.4 wiring (owner addendum) | Screw terminals need a screwdriver and two parts; the labels were small | One 6-way push-in terminal, 45° entry at the board edge; labels 1.8 mm in two rows; a colour legend on silk; zip-tie post; [wiring.md](wiring.md) |
 | D.4 holes | Hole positions still came from the Braeburn hooks | Symmetric (±44, ±33); the fiducials moved; J2 moved down 5 mm to clear H4 |
+| D.5 terminal (2026-12-28) | The staggered 3.5 mm block was fiddly and its labels zigzagged | One straight 5.08 mm row like a commercial wall plate, 2.6 mm letters, R and Rc told apart, "2 reds? Cut" at JP1; pull-downs R25–R27 |
 | D.4 labels | At 3.5 mm pitch "RhRc" ran together | Labels alternate between two rows, following the staggered pins |
 | D.3 safety | The 24 VAC nets keep their 0.6 mm (VAC↔VAC) and 2 mm (VAC↔LV) routing rules; the TVS sit right above their terminals | no change |
 
@@ -104,9 +105,9 @@ wall, 3.4 mm less than Rev C's 30 mm.
 | | Rev C | Rev D | Δ per board |
 |---|---|---|---|
 | JLC assembled board | 4 extended lines, 100 × 74 mm | same extended lines, same board; R17–R24 join the existing 1 k line | **+$0.01** (8 × $0.001 parts + joints) |
-| Owner-soldered parts | 8 pins (8 × $0.03) | DS1 $0.54 + MX250A-6P $0.30 | **+$0.60** |
+| Owner-soldered parts | 8 pins (8 × $0.03) | DS1 $0.54 + KF142R-6P $0.53 | **+$0.85** |
 | Printed parts | base + lid ≈ 62 cm³ | body 48.0 + plate 25.4 = 73.4 cm³ | +11.4 cm³: about +$0.25 in PETG at home, +$3.10 at JLC MJF |
-| **Total** | | | **≈ +$0.85 per board** (home print), ≈ +$3.70 (MJF) |
+| **Total** | | | **≈ +$1.10 per board** (home print), ≈ +$3.95 (MJF) |
 
 The JLC quote is unchanged from Rev C's estimate. Rev C's optimised cart came to about $60.60 for 2 boards (Economic, green, ENIG,
 standard build time, tooling holes added by customer). Rev D only adds 8 Basic resistors on a line that already exists, so expect
@@ -121,9 +122,8 @@ standard build time, tooling holes added by customer). Rev D only adds 8 Basic r
 3. **DS1 pinout.** The pinout comes from LCSC's EasyEDA footprint for C10702 (1 e, 2 d, 3 dp, 4 c, 5 g, 6 NC, 7 b, 8 DIG3, 9 DIG2,
    10 f, 11 a, 12 DIG1; rows 10.16 mm apart, 2.54 mm pitch). No manufacturer drawing was available. Check one digit with a
    coin cell before soldering.
-4. **Terminal fit.** J1 uses KiCad's Degson DG250-3.5-06P footprint (3.5 mm pitch, rows staggered 5 mm). The MX250A-3.50-6P is
-   sold as a clone with staggered pins. Before soldering, check its pin stagger and height (taken as 12 mm), that the wire openings
-   face the board edge, and the strip length (9 mm assumed).
+4. **Terminal fit.** J1's footprint is drawn from the KF142R-5.08 datasheet; it has not been tried with a real part. Check it drops in
+   before soldering.
 5. **Snap fit.** The 0.4 mm rib-to-groove engagement is a first guess. If the body is too tight or too loose, change `snap_h` in
    `plate.scad` (±0.2) and reprint the plate only.
 6. **Heat-pump systems (O/B) are not supported.** The same was true before; the dropped pins only make it visible.

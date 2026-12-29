@@ -19139,7 +19139,7 @@
 				)
 			)
 		)
-		(property "Value" "W Y G Rh Rc C"
+		(property "Value" "Rc R C W Y G"
 			(at 60.96 238.76 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -19149,7 +19149,7 @@
 				)
 			)
 		)
-		(property "Footprint" "TerminalBlock_Degson:TerminalBlock_Degson_DG250-3.5-06P_1x06_P3.50mm_45Degree"
+		(property "Footprint" "thermostat:KF142R-5.08-6P"
 			(at 60.96 228.6 0)
 			(hide yes)
 			(show_name no)
@@ -19182,7 +19182,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C55238956"
+		(property "LCSC" "C475148"
 			(at 60.96 228.6 0)
 			(effects
 				(font
@@ -19218,7 +19218,7 @@
 			)
 		)
 	)
-	(global_label "W1"
+	(global_label "RC"
 		(at 53.34 223.52 180)
 		(effects
 			(font
@@ -19228,7 +19228,7 @@
 		)
 		(uuid "5e46baa4-5854-4bd9-b6fa-e251eb575cbc")
 	)
-	(global_label "Y1"
+	(global_label "RH"
 		(at 53.34 226.06 180)
 		(effects
 			(font
@@ -19238,7 +19238,7 @@
 		)
 		(uuid "4b8254e5-0da5-4510-89b3-04abeb14a05d")
 	)
-	(global_label "G_FAN"
+	(global_label "VAC_C"
 		(at 53.34 228.6 180)
 		(effects
 			(font
@@ -19248,7 +19248,7 @@
 		)
 		(uuid "a6bcf69b-1c5b-4689-9a7a-4058493667fa")
 	)
-	(global_label "RH"
+	(global_label "W1"
 		(at 53.34 231.14 180)
 		(effects
 			(font
@@ -19258,7 +19258,7 @@
 		)
 		(uuid "e5983ed5-2575-4459-8b86-1f46b2963eb8")
 	)
-	(global_label "RC"
+	(global_label "Y1"
 		(at 53.34 233.68 180)
 		(effects
 			(font
@@ -19268,7 +19268,7 @@
 		)
 		(uuid "61255913-3e14-43e6-9db1-b3165f2b5922")
 	)
-	(global_label "VAC_C"
+	(global_label "G_FAN"
 		(at 53.34 236.22 180)
 		(effects
 			(font
@@ -19337,6 +19337,402 @@
 			(type default)
 		)
 		(uuid "463fbd8f-fad3-412f-91f7-0294c25617fd")
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 361.95 241.30 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "cc632309-53cf-4795-9f65-1b706538edd0")
+		(property "Reference" "R25"
+			(at 363.98 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 361.95 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 360.17 241.30 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 361.95 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 361.95 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 361.95 241.30 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "601885dd-1a81-48c7-90a8-f09bc161e64f")
+		)
+		(pin "2"
+			(uuid "2339f91e-5c39-41a9-8ad5-4c8e3afec995")
+		)
+		(instances
+			(project "thermostat"
+				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
+					(reference "R25")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "HEAT_IO20"
+		(shape bidirectional)
+		(at 361.95 237.49 90)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left)
+		)
+		(uuid "eecc3346-b40b-4da3-9056-4779663496c2")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 361.95 237.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 361.95 245.11 270)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify right)
+		)
+		(uuid "f73fcc2a-dbdd-4bfa-a4cf-7c90fbaa7444")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 361.95 245.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 377.19 241.30 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fe8fe442-9585-4024-b524-0c8ae0977fb3")
+		(property "Reference" "R26"
+			(at 379.22 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 377.19 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 375.41 241.30 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 377.19 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 377.19 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 377.19 241.30 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "93ad9341-b12d-43b5-9ab3-1de08e99c837")
+		)
+		(pin "2"
+			(uuid "91adbbae-cd57-4689-8045-20cc10a3c13b")
+		)
+		(instances
+			(project "thermostat"
+				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
+					(reference "R26")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "COOL_IO18"
+		(shape bidirectional)
+		(at 377.19 237.49 90)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left)
+		)
+		(uuid "5d4fa938-5a44-4591-bae1-90b44ac0ba5d")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 377.19 237.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 377.19 245.11 270)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify right)
+		)
+		(uuid "e38c4888-185d-4e36-b823-7fcc0f9f7fc8")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 377.19 245.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 392.43 241.30 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e49de043-2076-4596-b42e-71369f9bcea5")
+		(property "Reference" "R27"
+			(at 394.46 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 392.43 241.30 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0402_1005Metric"
+			(at 390.65 241.30 90)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 392.43 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 392.43 241.30 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "LCSC" "C25744"
+			(at 392.43 241.30 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(hide yes)
+			)
+		)
+		(pin "1"
+			(uuid "3f1d923d-6843-4a61-97da-15245d91625e")
+		)
+		(pin "2"
+			(uuid "6e046571-66e7-4ebc-af8e-e3af5d6b5a3a")
+		)
+		(instances
+			(project "thermostat"
+				(path "/aac5ebe6-dea7-4151-8829-24a24792a5df"
+					(reference "R27")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(global_label "FAN_IO19"
+		(shape bidirectional)
+		(at 392.43 237.49 90)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify left)
+		)
+		(uuid "16c5d721-2980-460b-8ced-ac3cdadc57e1")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 392.43 237.49 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+	)
+	(global_label "GND"
+		(shape bidirectional)
+		(at 392.43 245.11 270)
+		(effects
+			(font
+				(size 1.524 1.524)
+			)
+			(justify right)
+		)
+		(uuid "e27f7710-e5a2-4890-b7bb-fdb4a85f616a")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 392.43 245.11 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
 	)
 	(sheet_instances
 		(path "/"
