@@ -12,6 +12,7 @@ struct Tick {
     cool: f32,
     temp: Option<f32>,
     reading_age: u64,
+    backup: Option<f32>,
 }
 
 fn mode() -> impl Strategy<Value = Mode> {
@@ -33,23 +34,27 @@ fn tick() -> impl Strategy<Value = Tick> {
         -10.0f32..45.0,
         prop::option::weighted(0.95, prop_oneof![9 => 5.0f32..40.0, 1 => Just(f32::NAN)]),
         prop_oneof![9 => 0u64..60, 1 => 0u64..400],
+        prop::option::weighted(0.9, 10.0f32..40.0),
     )
-        .prop_map(|(dt, mode, fan, heat, cool, temp, reading_age)| Tick {
-            dt,
-            mode,
-            fan,
-            heat,
-            cool,
-            temp,
-            reading_age,
-        })
+        .prop_map(
+            |(dt, mode, fan, heat, cool, temp, reading_age, backup)| Tick {
+                dt,
+                mode,
+                fan,
+                heat,
+                cool,
+                temp,
+                reading_age,
+                backup,
+            },
+        )
 }
 
 proptest! {
     #![proptest_config(ProptestConfig { cases: std::env::var("PROPTEST_CASES").ok().and_then(|v| v.parse().ok()).unwrap_or(2000), ..ProptestConfig::default() })]
 
     #[test]
-    fn safety_rules_hold(ticks in prop::collection::vec(tick(), 1..400)) {
+    fn safety_rules_hold(ticks in prop::collection::vec(tick(), 1..400), dead_from in prop_oneof![Just(usize::MAX), 0usize..200]) {
         let cfg = Config::default();
         let mut c = Controller::new(cfg, 0);
         let mut now = 0u64;
@@ -58,10 +63,12 @@ proptest! {
         let mut y_off_at = 0u64; // power-up counts as off
         let mut w_off_at = 0u64;
         let mut w_on_at = 0u64;
-        for t in ticks {
+        let mut dead_since: Option<u64> = None;
+        for (n, t) in ticks.into_iter().enumerate() {
             now += t.dt;
-            let reading = t.temp.map(|temp_c| Reading { temp_c, at_s: now.saturating_sub(t.reading_age) });
-            let inp = Inputs { mode: t.mode, fan: t.fan, heat_setpoint_c: t.heat, cool_setpoint_c: t.cool, reading };
+            // From `dead_from` on the sensor never comes back: exercises the freeze guard.
+            let reading = t.temp.filter(|_| n < dead_from).map(|temp_c| Reading { temp_c, at_s: now.saturating_sub(t.reading_age) });
+            let inp = Inputs { mode: t.mode, fan: t.fan, heat_setpoint_c: t.heat, cool_setpoint_c: t.cool, reading, backup_c: t.backup };
             let o = c.step(&inp, now);
 
             prop_assert!(!(o.w1 && o.y1), "heat and cool together");
@@ -69,8 +76,19 @@ proptest! {
 
             let usable = matches!(reading, Some(r) if r.temp_c.is_finite() && now - r.at_s <= cfg.stale_after_s);
             if !usable {
-                prop_assert_eq!(o, Outputs::default(), "outputs on without a usable reading");
-                prop_assert_eq!(c.running(), Running::SensorFault);
+                let since = *dead_since.get_or_insert(now);
+                prop_assert!(!o.y1 && !o.g, "cooling or fan without a usable reading");
+                if o.w1 {
+                    prop_assert_eq!(c.running(), Running::FreezeGuard);
+                    prop_assert!(now - since >= cfg.guard_after_s, "guard heat too early");
+                    prop_assert!(t.backup.is_some_and(|b| b < cfg.guard_max_backup_c), "guard heat while warm");
+                    prop_assert!(matches!(t.mode, Mode::Heat | Mode::Auto), "guard heat not wanted");
+                    prop_assert!((now - since - cfg.guard_after_s) % cfg.guard_period_s < cfg.guard_on_s);
+                } else {
+                    prop_assert_eq!(c.running(), Running::SensorFault);
+                }
+            } else {
+                dead_since = None;
             }
             // A call may outlive its mode only until its minimum on-time.
             if o.y1 && !matches!(t.mode, Mode::Cool | Mode::Auto) { prop_assert!(now - y_on_at.unwrap_or(now) < cfg.min_on_s); }

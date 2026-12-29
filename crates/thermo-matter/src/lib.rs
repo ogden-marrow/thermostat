@@ -66,7 +66,7 @@ pub fn c_to_centi(c: f32) -> i16 {
 /// `Waiting` and `SensorFault` mean nothing is running.
 pub fn running_to_relays(r: Running) -> RelayStateBitmap {
     match r {
-        Running::Heating => RelayStateBitmap::HEAT,
+        Running::Heating | Running::FreezeGuard => RelayStateBitmap::HEAT,
         Running::Cooling => RelayStateBitmap::COOL,
         Running::FanOnly => RelayStateBitmap::FAN,
         Running::Idle | Running::Waiting | Running::SensorFault => RelayStateBitmap::empty(),
@@ -147,6 +147,7 @@ impl ThermoHooks {
                 temp_c: centi_to_c(c),
                 at_s: s.reading_at_s,
             }),
+            backup_c: None,
         })
     }
 }
@@ -185,10 +186,11 @@ impl ThermostatHooks for ThermoHooks {
         .with_cmds(with!(decl::CommandId::SetpointRaiseLower))
         .with_events(with!());
 
-    // Match thermo-core's Config::default() safe range (10..=32 °C) and 1.5 °C Auto gap.
+    // thermo-core's Config::default() safe range (10..=32 °C). With Auto, Matter wants the heat limits 1.5 °C
+    // (the Auto gap) below the cool ones; the cluster panics at startup otherwise, so it is checked below.
     const ABS_MIN_HEAT_SETPOINT: i16 = 1000;
-    const ABS_MAX_HEAT_SETPOINT: i16 = 3200;
-    const ABS_MIN_COOL_SETPOINT: i16 = 1000;
+    const ABS_MAX_HEAT_SETPOINT: i16 = 3050;
+    const ABS_MIN_COOL_SETPOINT: i16 = 1150;
     const ABS_MAX_COOL_SETPOINT: i16 = 3200;
     const MIN_SETPOINT_DEAD_BAND: i8 = 15;
     const CONTROL_SEQUENCE_OF_OPERATION: ControlSequenceOfOperationEnum =
@@ -196,8 +198,8 @@ impl ThermostatHooks for ThermoHooks {
     const OCCUPIED_HEATING_SETPOINT: i16 = 2000;
     const OCCUPIED_COOLING_SETPOINT: i16 = 2400;
     const MIN_HEAT_SETPOINT_LIMIT: i16 = 1000;
-    const MAX_HEAT_SETPOINT_LIMIT: i16 = 3200;
-    const MIN_COOL_SETPOINT_LIMIT: i16 = 1000;
+    const MAX_HEAT_SETPOINT_LIMIT: i16 = 3050;
+    const MIN_COOL_SETPOINT_LIMIT: i16 = 1150;
     const MAX_COOL_SETPOINT_LIMIT: i16 = 3200;
 
     fn local_temperature(&self) -> Option<i16> {
@@ -223,6 +225,17 @@ impl ThermostatHooks for ThermoHooks {
         });
     }
 }
+
+// The Auto dead-band rules, checked at build time.
+const _: () = {
+    type H = ThermoHooks;
+    let gap = H::MIN_SETPOINT_DEAD_BAND as i16 * 10;
+    assert!(H::ABS_MIN_HEAT_SETPOINT <= H::ABS_MIN_COOL_SETPOINT - gap);
+    assert!(H::ABS_MAX_HEAT_SETPOINT <= H::ABS_MAX_COOL_SETPOINT - gap);
+    assert!(H::MIN_HEAT_SETPOINT_LIMIT <= H::MIN_COOL_SETPOINT_LIMIT - gap);
+    assert!(H::MAX_HEAT_SETPOINT_LIMIT <= H::MAX_COOL_SETPOINT_LIMIT - gap);
+    assert!(H::OCCUPIED_HEATING_SETPOINT <= H::OCCUPIED_COOLING_SETPOINT - gap);
+};
 
 #[cfg(test)]
 mod tests {

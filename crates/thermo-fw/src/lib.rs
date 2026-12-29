@@ -7,4 +7,6 @@ extern crate std;
 
 pub mod control;
 pub mod display;
+pub mod factory;
 pub mod ntc;
+pub mod status;

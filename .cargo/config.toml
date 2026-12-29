@@ -1,0 +1,10 @@
+[target.riscv32imac-unknown-none-elf]
+runner = "espflash flash --monitor --partition-table crates/thermo-fw/partitions.csv"
+rustflags = ["-C", "force-frame-pointers", "--cfg", "sha2_backend_soft=\"compact\"", "--cfg", "aes_backend_soft=\"compact\""]
+
+[env]
+ESP_LOG = "info"
+# Room for the IPv6 addresses and routes Matter needs (from rs-matter-embassy's ESP example).
+XARXA_IFACE_ADDR_COUNT = "5"
+XARXA_SLAAC_PREFIX_COUNT = "3"
+XARXA_ROUTE_COUNT = "19"

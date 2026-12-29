@@ -10,6 +10,10 @@ use thermo_core::ntc::{self, Fault};
 /// One calibrated ADC sample of the divider node, in mV. `None` if the read failed.
 pub trait AdcMv {
     fn read_mv(&mut self) -> Option<u16>;
+    /// The MCU's die temperature, °C, for the freeze guard.
+    fn die_c(&mut self) -> Option<f32> {
+        None
+    }
 }
 
 /// Samples averaged per reading.
@@ -33,14 +37,17 @@ pub struct Ntc<A> {
     last_sum: Option<u32>,
     /// When `last_sum` last took a new value.
     changed_at_s: u64,
+    /// Calibration added to every reading, °C (factory data).
+    offset_c: f32,
 }
 
 impl<A: AdcMv> Ntc<A> {
-    pub fn new(adc: A) -> Self {
+    pub fn new(adc: A, offset_c: f32) -> Self {
         Self {
             adc,
             last_sum: None,
             changed_at_s: 0,
+            offset_c,
         }
     }
 
@@ -79,7 +86,11 @@ impl<A: AdcMv> crate::control::Sensor for Ntc<A> {
         {
             return None;
         }
-        Some(t)
+        Some(t + self.offset_c)
+    }
+
+    fn backup_c(&mut self) -> Option<f32> {
+        self.adc.die_c()
     }
 }
 
@@ -100,7 +111,7 @@ mod tests {
         }
     }
     fn ntc(mv: Option<u16>) -> Ntc<Fake> {
-        Ntc::new(Fake { mv, reads: 0 })
+        Ntc::new(Fake { mv, reads: 0 }, 0.0)
     }
 
     #[test]
@@ -108,6 +119,18 @@ mod tests {
         let mut s = ntc(Some(1650));
         assert!((s.read_c(0).unwrap() - 25.0).abs() < 0.01);
         assert_eq!(s.adc.reads, OVERSAMPLE);
+    }
+
+    #[test]
+    fn offset_is_applied() {
+        let mut s = Ntc::new(
+            Fake {
+                mv: Some(1650),
+                reads: 0,
+            },
+            -1.5,
+        );
+        assert!((s.read_c(0).unwrap() - 23.5).abs() < 0.01);
     }
 
     #[test]
