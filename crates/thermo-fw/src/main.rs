@@ -313,6 +313,9 @@ async fn main(_spawner: embassy_executor::Spawner) {
     #[cfg(feature = "sim")]
     let adc = BoardAdc::new(p.UART1, p.GPIO16, p.GPIO17);
 
+    #[cfg(feature = "sim")]
+    let disp = DisplayPins;
+    #[cfg(feature = "wifi")]
     let disp = DisplayPins {
         seg: [
             Output::new(p.GPIO0, Level::Low, out),

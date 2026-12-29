@@ -6,11 +6,12 @@ use esp_hal::peripherals::TIMG1;
 use esp_hal::timer::timg::Wdt;
 use thermo_core::Outputs;
 use thermo_fw::control::{Pins, Watchdog};
+#[cfg(feature = "wifi")]
 use thermo_fw::display::{DIGITS, Drive};
 use thermo_fw::status;
 
 #[cfg(feature = "sim")]
-pub use crate::sim::SimAdc as BoardAdc;
+pub use crate::sim::{DisplayPins, SimAdc as BoardAdc};
 
 pub struct HvacPins {
     pub heat: Output<'static>,
@@ -25,10 +26,12 @@ impl Pins for HvacPins {
     }
 }
 
+#[cfg(feature = "wifi")]
 pub struct DisplayPins {
     pub seg: [Output<'static>; 8],
     pub dig: [Output<'static>; DIGITS],
 }
+#[cfg(feature = "wifi")]
 impl DisplayPins {
     pub fn drive(&mut self, d: Drive) {
         for dig in &mut self.dig {

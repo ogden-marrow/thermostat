@@ -89,6 +89,13 @@ impl AdcMv for SimAdc {
     }
 }
 
+/// The segments are on IO0-IO7, low-power pads: the driver waits for their clock (LP_PERI), which QEMU does
+/// not have, so claiming them would hang here (not on the chip). The frame is checked from [`report`] instead.
+pub struct DisplayPins;
+impl DisplayPins {
+    pub fn drive(&mut self, _: thermo_fw::display::Drive) {}
+}
+
 struct Line([u8; 64], usize);
 impl core::fmt::Write for Line {
     fn write_str(&mut self, s: &str) -> core::fmt::Result {
