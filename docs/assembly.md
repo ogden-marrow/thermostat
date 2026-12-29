@@ -5,7 +5,7 @@ order them from LCSC (add them to the same JLC/LCSC order to ship together) and 
 
 | Ref | Part | LCSC | Qty | Side | Polarity / orientation |
 |---|---|---|---|---|---|
-| J1 | MX250A-3.50-6P push-in terminal | C55238956 | 1 | Top, bottom-left edge | Wire openings (45°) face the board edge; pin 1 = W (square pad) |
+| J1 | KF142R-5.08-6P push-in terminal | C475148 | 1 | Top, bottom-left edge | Wire holes face the board edge, levers up; pin 1 = Rc (square pad) |
 | DS1 | FJ3361AH 3-digit 7-segment | C10702 | 1 | Top, centre | Decimal points toward the bottom edge; pin 1 = square pad (bottom left). Seat it flat |
 | C1 | 100 µF 50 V polymer, 8 × 8 mm radial | C42371894 | 1 | Top | **Polarised**: long lead / + into the square pad marked `+` |
 | R16 | 4.7 Ω 2 W fusible resistor, axial | C601858 | 1 | Top | None. Stand it ~1 mm off the board (it runs warm) |
@@ -16,7 +16,7 @@ Tools: fine-tip iron (~330 °C, leaded or 350 °C lead-free), flush cutters, flu
 
 ## Steps
 1. **Inspect** the JLC board: no solder bridges on U1 (module) or U2 (buck), and K1–K3 the right way round (dot = pin 1).
-2. **DS1 first** (lowest part): press it flat, solder two opposite corner pins, check it sits square, then the rest. **JP1** (Rh–Rc) comes
+2. **DS1 first** (lowest part): press it flat, solder two opposite corner pins, check it sits square, then the rest. **JP1** (R–Rc) comes
    bridged; cut its trace only for a two-transformer system (separate heating and cooling transformers).
    **J1**: wire openings toward the board edge; hold it flat while soldering. Field wiring: [wiring.md](wiring.md).
 3. **R16**: bend the leads to 15.24 mm, stand it ~1 mm proud, solder, and trim.

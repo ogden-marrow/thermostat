@@ -7,7 +7,7 @@ Update at each milestone and post the delta on #7.
 
 Rev D supersedes Rev C (do not pay the Rev C cart). The JLC lines are unchanged except 8 more 1 k resistors on the existing Basic line,
 so the JLC quote estimate stays **≈ $60.6 for 2 boards** (Economic, green, ENIG, standard build time, tooling holes added by customer).
-Per board: **+$0.01 at JLC, +$0.60 owner-soldered parts** (display + push-in terminal − 8 pins), printed parts 73.4 cm³ (+11.4 cm³).
+Per board: **+$0.01 at JLC, +$0.85 owner-soldered parts** (display + push-in terminal − 8 pins), printed parts 73.4 cm³ (+11.4 cm³).
 Details: [design-review-revd.md](design-review-revd.md#cost-delta-per-board).
 
 ## Rev B: 2 assembled boards (#106, updated 2026-12-18 after the first real quote)
@@ -47,7 +47,7 @@ Ordering notes:
 - **Mask colour:** green.
 - **Surface finish:** ENIG. HASL saves ~$13 and works too, but ENIG suits the module and the PowerPAD.
 - **Tooling holes:** Added by Customer.
-- **Check U1 rotation in the CPL preview.** The WROOM footprint was made in-house, so JLC may need a 0/180° offset.
+- **Part rotations** are corrected in `hardware/tools/fab.sh` and were checked in JLC's 3D preview on 2026-12-21.
 
 ## Rev A (superseded): 2 assembled boards + case (#33)
 
