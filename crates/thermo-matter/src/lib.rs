@@ -66,7 +66,7 @@ pub fn c_to_centi(c: f32) -> i16 {
 /// `Waiting` and `SensorFault` mean nothing is running.
 pub fn running_to_relays(r: Running) -> RelayStateBitmap {
     match r {
-        Running::Heating => RelayStateBitmap::HEAT,
+        Running::Heating | Running::FreezeGuard => RelayStateBitmap::HEAT,
         Running::Cooling => RelayStateBitmap::COOL,
         Running::FanOnly => RelayStateBitmap::FAN,
         Running::Idle | Running::Waiting | Running::SensorFault => RelayStateBitmap::empty(),
@@ -147,6 +147,7 @@ impl ThermoHooks {
                 temp_c: centi_to_c(c),
                 at_s: s.reading_at_s,
             }),
+            backup_c: None,
         })
     }
 }

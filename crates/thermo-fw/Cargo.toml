@@ -1,8 +1,8 @@
 [package]
 name = "thermo-fw"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
-description = "ESP32-C6 firmware: NTC thermistor reader, 1 s control task, relay outputs, watchdog"
+description = "ESP32-C6 firmware: Matter thermostat over Wi-Fi, NTC reader, display, 1 s control task, watchdog"
 
 [lib]
 test = true
@@ -14,14 +14,30 @@ required-features = ["esp"]
 
 [dependencies]
 thermo-core = { path = "../thermo-core" }
+thermo-matter = { path = "../thermo-matter", optional = true }
 nb = { version = "1", optional = true }
-esp-hal = { version = "1.3.0", features = ["esp32c6", "unstable"], optional = true }
-esp-rtos = { version = "0.5.0", features = ["esp32c6", "embassy"], optional = true }
+log = { version = "0.4", optional = true }
+static_cell = { version = "2", optional = true }
+critical-section = { version = "1", optional = true }
+esp-hal = { version = "~1.3", features = ["esp32c6", "log-04", "unstable", "exception-handler"], optional = true }
+esp-rtos = { version = "0.5.0", features = ["esp32c6", "embassy", "esp-radio"], optional = true }
+esp-alloc = { version = "0.12", features = ["esp32c6"], optional = true }
 esp-backtrace = { version = "0.21.0", features = ["esp32c6", "panic-handler", "println"], optional = true }
-esp-println = { version = "0.19.0", features = ["esp32c6"], optional = true }
-esp-bootloader-esp-idf = { version = "0.7.0", features = ["esp32c6"], optional = true }
+esp-println = { version = "0.19.0", features = ["esp32c6", "log-04"], optional = true }
+esp-radio = { version = "1.0.0-rc.0", features = ["esp32c6", "ble", "log-04", "unstable"], optional = true }
+esp-bootloader-esp-idf = { version = "0.7.0", features = ["esp32c6", "log-04", "unstable-hal", "embedded-storage"], optional = true }
 embassy-executor = { version = "0.10.0", optional = true }
 embassy-time = { version = "0.5.2", optional = true }
+embassy-embedded-hal = { version = "0.6", optional = true }
+embassy-net-driver = { version = "0.2", optional = true }
+rs-matter-embassy = { git = "https://github.com/sysgrok/rs-matter-embassy", rev = "51e0281", default-features = false, features = ["esp", "log", "rustcrypto", "embassy-net", "trouble"], optional = true }
+tinyrlibc = { version = "0.5", default-features = false, features = ["memchr", "utoa", "strtoul"], optional = true }
+portable-atomic = { version = "1", features = ["critical-section"], optional = true }
 
 [features]
-esp = ["dep:esp-hal", "dep:nb", "dep:esp-rtos", "dep:esp-backtrace", "dep:esp-println", "dep:esp-bootloader-esp-idf", "dep:embassy-executor", "dep:embassy-time"]
+# Shared by both images; pick exactly one of `wifi` and `sim` with it.
+esp = ["dep:thermo-matter", "dep:nb", "dep:log", "dep:static_cell", "dep:critical-section", "dep:esp-hal", "dep:esp-rtos", "dep:esp-alloc", "dep:esp-backtrace", "dep:esp-println", "dep:esp-radio", "dep:esp-bootloader-esp-idf", "dep:embassy-executor", "dep:embassy-time", "dep:embassy-embedded-hal", "dep:rs-matter-embassy", "dep:tinyrlibc", "dep:portable-atomic"]
+# The real board: Matter over Wi-Fi, paired over Bluetooth.
+wifi = ["esp"]
+# The same firmware for Espressif's QEMU: emulated Ethernet, sensor values and faults over UART1.
+sim = ["esp", "dep:embassy-net-driver"]

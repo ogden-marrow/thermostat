@@ -11,6 +11,9 @@
 //!   it off. Only a sensor failure cuts a call short. This stops automations that flap the mode from
 //!   short-cycling the equipment (issue #67).
 //! - A missing or stale temperature turns every output off at once.
+//! - Freeze guard: if the room sensor stays dead for [`Config::guard_after_s`] in Heat or Auto, heat runs
+//!   on a short fixed duty cycle, but only while an independent backup temperature says the house is cold.
+//!   No backup reading, or a warm one, means no heat.
 //! - Setpoints are clamped to a safe range, and Auto keeps a minimum gap between them.
 
 #![no_std]
@@ -51,6 +54,14 @@ pub struct Config {
     pub max_setpoint_c: f32,
     /// Minimum cool − heat setpoint gap in Auto.
     pub auto_gap_c: f32,
+    /// Freeze guard: how long the sensor must be dead before it may run heat.
+    pub guard_after_s: u64,
+    /// Freeze guard duty cycle: heat for `guard_on_s` out of every `guard_period_s`.
+    pub guard_on_s: u64,
+    pub guard_period_s: u64,
+    /// Freeze guard only heats while the backup temperature is below this. The backup is the MCU's own
+    /// die sensor, which reads well above room temperature, so 35 °C there is roughly a 10-20 °C room.
+    pub guard_max_backup_c: f32,
 }
 
 impl Default for Config {
@@ -64,6 +75,10 @@ impl Default for Config {
             min_setpoint_c: 10.0,
             max_setpoint_c: 32.0,
             auto_gap_c: 1.5,
+            guard_after_s: 1800,
+            guard_on_s: 900,
+            guard_period_s: 3600,
+            guard_max_backup_c: 35.0,
         }
     }
 }
@@ -77,6 +92,8 @@ pub struct Inputs {
     pub cool_setpoint_c: f32,
     /// Latest reading and the time it was taken (same clock as `now_s`). `None` if no reading yet.
     pub reading: Option<Reading>,
+    /// Independent, coarse temperature used only by the freeze guard. `None` disables it.
+    pub backup_c: Option<f32>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -107,6 +124,8 @@ pub enum Running {
     Waiting,
     /// No usable temperature, so everything is off.
     SensorFault,
+    /// No usable temperature; heating on the freeze guard's duty cycle.
+    FreezeGuard,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -126,6 +145,8 @@ pub struct Controller {
     heat_off_since: u64,
     cool_off_since: u64,
     running: Running,
+    /// When the sensor was lost (`None` while it works).
+    fault_since: Option<u64>,
 }
 
 impl Controller {
@@ -139,6 +160,7 @@ impl Controller {
             heat_off_since: now_s,
             cool_off_since: now_s,
             running: Running::Idle,
+            fault_since: None,
         }
     }
 
@@ -179,10 +201,9 @@ impl Controller {
         };
 
         let Some(t) = temp else {
-            self.stop(now_s);
-            self.running = Running::SensorFault;
-            return Outputs::default();
+            return self.step_without_sensor(inp, now_s);
         };
+        self.fault_since = None;
 
         let (heat_sp, cool_sp) = self.effective_setpoints(inp);
         let b = self.cfg.band_c;
@@ -244,6 +265,44 @@ impl Controller {
         Outputs { w1, y1, g }
     }
 
+    /// No usable temperature: everything off, except the freeze guard's bounded heat.
+    fn step_without_sensor(&mut self, inp: &Inputs, now_s: u64) -> Outputs {
+        let cfg = self.cfg;
+        let dead_s = match self.fault_since {
+            Some(t) => now_s.saturating_sub(t),
+            None => {
+                self.fault_since = Some(now_s);
+                self.stop(now_s);
+                0
+            }
+        };
+        let cold = inp
+            .backup_c
+            .is_some_and(|b| b.is_finite() && b < cfg.guard_max_backup_c);
+        let on_phase = dead_s
+            .checked_sub(cfg.guard_after_s)
+            .is_some_and(|d| d % cfg.guard_period_s.max(1) < cfg.guard_on_s);
+        let want = on_phase && cold && matches!(inp.mode, Mode::Heat | Mode::Auto);
+        if !want {
+            self.stop(now_s);
+        } else if self.call == Call::None
+            && now_s.saturating_sub(self.heat_off_since) >= cfg.min_off_s
+        {
+            self.start(Call::Heat, now_s);
+        }
+        let w1 = self.call == Call::Heat;
+        self.running = if w1 {
+            Running::FreezeGuard
+        } else {
+            Running::SensorFault
+        };
+        Outputs {
+            w1,
+            y1: false,
+            g: w1 && cfg.fan_with_heat,
+        }
+    }
+
     fn elapsed(&self, now_s: u64) -> u64 {
         now_s.saturating_sub(self.on_since)
     }
@@ -281,6 +340,7 @@ mod tests {
                 temp_c: t,
                 at_s: at,
             }),
+            backup_c: None,
         }
     }
 
@@ -325,6 +385,51 @@ mod tests {
         let mut none = inp(Mode::Heat, 15.0, 0);
         none.reading = None;
         assert_eq!(c.step(&none, 501), Outputs::default());
+    }
+
+    /// Seconds of heat over `hours` with a dead sensor.
+    fn guard_heat_s(mode: Mode, backup_c: Option<f32>, hours: u64) -> u64 {
+        let mut c = Controller::new(Config::default(), 0);
+        let mut i = inp(mode, 0.0, 0);
+        i.reading = None;
+        i.backup_c = backup_c;
+        (0..hours * 3600)
+            .filter(|&s| {
+                let o = c.step(&i, s);
+                assert!(!o.y1);
+                assert!(!(o.w1 && s < 1800), "guard must wait 30 min");
+                o.w1
+            })
+            .count() as u64
+    }
+
+    #[test]
+    fn freeze_guard_heats_only_when_cold_and_wanted() {
+        assert_eq!(guard_heat_s(Mode::Heat, Some(20.0), 10), 10 * 900);
+        assert_eq!(guard_heat_s(Mode::Auto, Some(20.0), 10), 10 * 900);
+        for (mode, backup) in [
+            (Mode::Off, Some(5.0)),
+            (Mode::Cool, Some(5.0)),
+            (Mode::FanOnly, Some(5.0)),
+            (Mode::Heat, Some(35.0)),
+            (Mode::Heat, Some(f32::NAN)),
+            (Mode::Heat, None),
+        ] {
+            assert_eq!(guard_heat_s(mode, backup, 10), 0, "{mode:?} {backup:?}");
+        }
+    }
+
+    #[test]
+    fn freeze_guard_stops_at_once_when_it_warms_up() {
+        let mut c = Controller::new(Config::default(), 0);
+        let mut i = inp(Mode::Heat, 0.0, 0);
+        i.reading = None;
+        i.backup_c = Some(20.0);
+        c.step(&i, 0);
+        assert!(c.step(&i, 1800).w1);
+        assert_eq!(c.running(), Running::FreezeGuard);
+        i.backup_c = Some(40.0);
+        assert!(!c.step(&i, 1801).w1);
     }
 
     #[test]

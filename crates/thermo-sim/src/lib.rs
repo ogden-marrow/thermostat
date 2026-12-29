@@ -131,6 +131,7 @@ pub fn run(room: &Room, cfg: Config, sc: &Scenario) -> Report {
             heat_setpoint_c: hsp,
             cool_setpoint_c: csp,
             reading: last_read,
+            backup_c: None,
         };
         let out = ctl.step(&inp, now);
 

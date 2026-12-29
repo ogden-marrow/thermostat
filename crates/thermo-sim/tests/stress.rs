@@ -92,7 +92,7 @@ proptest! {
         let heat_ok = matches!(k.mode, Mode::Heat | Mode::Auto) && k.room.furnace_w > 1.3 * k.room.ua_w_k * (k.heat_sp as f64 - cold).max(0.0);
         let cool_ok = matches!(k.mode, Mode::Cool | Mode::Auto) && k.room.ac_w > 1.3 * k.room.ua_w_k * (hot - k.cool_sp as f64).max(0.0);
         let (h, c) = thermo_core::Controller::new(cfg, 0).effective_setpoints(&thermo_core::Inputs {
-            mode: k.mode, fan: FanMode::Auto, heat_setpoint_c: k.heat_sp, cool_setpoint_c: k.cool_sp, reading: None });
+            mode: k.mode, fan: FanMode::Auto, heat_setpoint_c: k.heat_sp, cool_setpoint_c: k.cool_sp, reading: None, backup_c: None });
         // Allowance = band + what sensor lag and ramp cost + the drift the house can do while the
         // min-off timer forbids a restart (physics, not controller error).
         let worst_dt = (k.heat_sp as f64 - cold).abs().max((hot - k.cool_sp as f64).abs());

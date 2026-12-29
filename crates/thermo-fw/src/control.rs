@@ -10,6 +10,10 @@ use thermo_core::{Config, Controller, FanMode, Inputs, Mode, Outputs, Reading};
 /// Latest temperature in °C, or `None` if the sensor has no usable reading. Called once per tick.
 pub trait Sensor {
     fn read_c(&mut self, now_s: u64) -> Option<f32>;
+    /// Coarse independent temperature (the MCU's die sensor) for the freeze guard.
+    fn backup_c(&mut self) -> Option<f32> {
+        None
+    }
 }
 
 /// The three HVAC switches (HEAT, COOL, FAN PhotoMOS LEDs).
@@ -75,6 +79,7 @@ impl<S: Sensor, P: Pins, W: Watchdog> ControlTask<S, P, W> {
                 heat_setpoint_c: self.heat_setpoint_c,
                 cool_setpoint_c: self.cool_setpoint_c,
                 reading: self.last,
+                backup_c: self.sensor.backup_c(),
             },
             now_s,
         );
