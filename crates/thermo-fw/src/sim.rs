@@ -64,7 +64,9 @@ impl SimAdc {
             match s {
                 "x" => self.mv = None,
                 "dx" => self.die = None,
-                "!stall" => loop {},
+                "!stall" => loop {
+                    core::hint::spin_loop();
+                },
                 "!panic" => panic!("injected panic"),
                 "!hang" => HANG.store(true, Ordering::Relaxed),
                 _ => {

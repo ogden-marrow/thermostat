@@ -27,7 +27,7 @@ use core::pin::pin;
 
 use critical_section::Mutex;
 use embassy_embedded_hal::adapter::BlockingAsync;
-use embassy_time::{Duration, Instant, Ticker, Timer};
+use embassy_time::{Duration, Instant, Timer};
 use esp_alloc::heap_allocator;
 use esp_backtrace as _;
 use esp_bootloader_esp_idf::partitions::{
@@ -138,10 +138,10 @@ async fn control(
     let mut now_s = 0u64;
     let start = Instant::now();
     let mut next_tick = start + TICK;
-    let mut scan = Ticker::every(MUX_STEP);
     loop {
-        // the display scan runs in the gaps of the control tick
-        scan.next().await;
+        // The display scan runs in the gaps of the control tick. A fixed gap, not a `Ticker`: one that falls
+        // behind catches up without sleeping, and at this priority that starves Matter.
+        Timer::after(MUX_STEP).await;
         disp.drive(mux.step());
         let now = Instant::now();
         if now < next_tick {
@@ -441,7 +441,7 @@ async fn main(_spawner: embassy_executor::Spawner) {
             let settle = async {
                 Timer::after_secs(status::QUICK_BOOT_S).await;
                 use rs_matter_embassy::matter::persist::KvBlobStoreAccess;
-                let saved = (&kv).access(|s, buf| s.store(KEY_BOOTS, &[0], buf));
+                let saved = kv.access(|s, buf| s.store(KEY_BOOTS, &[0], buf));
                 if saved.is_err() {
                     warn!("could not clear the boot counter");
                 }
@@ -467,8 +467,8 @@ fn read_factory(flash: &mut Flash<'static, esp_hal::Blocking>, buf: &mut [u8]) -
     let mut words = [0u32; factory::MAX_LEN / 4];
     flash.read(part.offset(), &mut words).ok()?;
     let mut raw = [0u8; factory::MAX_LEN];
-    for (b, w) in raw.chunks_exact_mut(4).zip(words) {
-        b.copy_from_slice(&w.to_le_bytes());
+    for (b, w) in raw.as_chunks_mut::<4>().0.iter_mut().zip(words) {
+        *b = w.to_le_bytes();
     }
     factory::parse(&raw)
 }
